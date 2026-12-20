@@ -1,0 +1,1433 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KartKalkanı — Kredi Kartı Borç & Taksit Planlayıcı</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            yk: {
+              navy: '#002D72',
+              royal: '#0052A5',
+              blue: '#0072CE',
+              ice: '#F2F6FC',
+              soft: '#E6EFFA',
+              border: '#D6E2F0',
+              ink: '#0D1B3E',
+              muted: '#4A5E7A'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #F2F6FC;
+      color: #0D1B3E;
+    }
+
+    /* Custom Range Slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #D6E2F0;
+      height: 8px;
+      border-radius: 9999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #002D72;
+      border: 3px solid #0072CE;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 45, 114, 0.3);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.1);
+    }
+
+    /* Perfectly Aligned Custom Toggle Switch */
+    .sales-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      background-color: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .sales-pill:hover {
+      background-color: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.38);
+    }
+    .switch-track {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      width: 38px;
+      height: 20px;
+      border-radius: 9999px;
+      background-color: rgba(255, 255, 255, 0.25);
+      transition: background-color 0.2s ease;
+      flex-shrink: 0;
+    }
+    .switch-knob {
+      position: absolute;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background-color: #FFFFFF;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+      transition: transform 0.2s ease;
+    }
+    .sales-checkbox:checked + .switch-track {
+      background-color: #0072CE;
+    }
+    .sales-checkbox:checked + .switch-track .switch-knob {
+      transform: translateX(18px);
+    }
+
+    /* Print Styling for Clean PDF Export */
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #FFFFFF !important;
+        color: #0D1B3E !important;
+      }
+      .print-break-avoid {
+        break-inside: avoid;
+      }
+      .shadow-sm, .shadow-md, .shadow-lg, .shadow-xl {
+        box-shadow: none !important;
+      }
+      .border {
+        border-color: #D6E2F0 !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-[#E6EFFA] selection:text-[#002D72]">
+
+  <!-- Top Navigation & Trust Bar -->
+  <header class="bg-[#002D72] text-white sticky top-0 z-40 shadow-md border-b border-[#0052A5]/50 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Top Row: Brand Left, Controls Right -->
+      <div class="flex flex-wrap items-center justify-between gap-3 py-3.5">
+        <!-- Brand & Privacy Trust Badge -->
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-[#0072CE]/25 border border-[#0072CE]/60 flex items-center justify-center text-white shadow-inner">
+              <i data-lucide="shield-check" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h1 class="text-lg font-extrabold tracking-tight leading-none text-white">KartKalkanı</h1>
+              <p class="text-[11px] text-blue-200 font-medium mt-0.5">Kredi Kartı Borç & Taksit Planlayıcı</p>
+            </div>
+          </div>
+
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-white/10 text-blue-100 border border-white/15 whitespace-nowrap">
+            <i data-lucide="lock" class="w-3 h-3 text-blue-200"></i>
+            %100 Tarayıcıda Çalışır • Banka Şifresi İstemez
+          </span>
+        </div>
+
+        <!-- Right Controls: TCMB Bracket Toggle & Satış Modu -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <!-- TCMB Bracket Version Toggle -->
+          <div class="inline-flex items-center bg-[#001F52] p-1 rounded-full border border-white/15 text-xs">
+            <span class="text-blue-200 px-2.5 font-medium hidden sm:inline">TCMB Dilimi:</span>
+            <button id="btn-bracket-dec2026" onclick="setBracketVersion('dec2026')"
+              class="px-3 py-1 rounded-full font-semibold transition-all bg-[#0072CE] text-white shadow-sm">
+              Aralık 2026
+            </button>
+            <button id="btn-bracket-jan2027" onclick="setBracketVersion('jan2027')"
+              class="px-3 py-1 rounded-full font-semibold transition-all text-blue-200 hover:text-white">
+              Ocak 2027
+            </button>
+          </div>
+
+          <!-- Perfectly Aligned Satış Modu Toggle Pill -->
+          <label for="toggle-paywall" class="sales-pill">
+            <input type="checkbox" id="toggle-paywall" onchange="togglePaywallMode(this.checked)" class="sr-only sales-checkbox">
+            <span class="switch-track">
+              <span class="switch-knob"></span>
+            </span>
+            <span class="text-xs font-semibold text-white">Satış Modu</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Module Navigation Tabs -->
+      <nav class="flex items-center gap-1 -mb-px overflow-x-auto" aria-label="Modüller">
+        <button id="tab-btn-optimizer" onclick="switchTab('optimizer')"
+          class="tab-btn flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 border-[#0072CE] text-white whitespace-nowrap transition-colors">
+          <i data-lucide="layers" class="w-4 h-4 text-blue-200"></i>
+          Borç Planlayıcı
+        </button>
+        <button id="tab-btn-ppf" onclick="switchTab('ppf')"
+          class="tab-btn flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 border-transparent text-blue-200 hover:text-white whitespace-nowrap transition-colors">
+          <i data-lucide="trending-up" class="w-4 h-4"></i>
+          Peşin mi, Taksit + PPF mi?
+        </button>
+        <button id="tab-btn-guide" onclick="switchTab('guide')"
+          class="tab-btn flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 border-transparent text-blue-200 hover:text-white whitespace-nowrap transition-colors">
+          <i data-lucide="book-open" class="w-4 h-4"></i>
+          Faiz & Vergi Rehberi
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 no-print"></div>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 1: BORÇ PLANLAYICI                                             -->
+    <!-- ===================================================================== -->
+    <section id="tab-optimizer" class="space-y-6">
+
+      <!-- Hero Summary Banner -->
+      <div class="bg-[#002D72] text-white rounded-2xl p-5 sm:p-6 shadow-lg border border-[#0052A5]/40 relative overflow-hidden">
+        <div class="absolute -right-16 -top-16 w-64 h-64 bg-[#0072CE]/25 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="relative z-10">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-5">
+            <div>
+              <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-blue-200">
+                <i data-lucide="activity" class="w-3.5 h-3.5"></i> Güncel Borç Özeti
+              </span>
+              <h2 class="text-xl sm:text-2xl font-extrabold mt-0.5 text-white">Kartlarınızın Faiz ve Vergi Analizi</h2>
+            </div>
+            <div id="bracket-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-[#001F52] border border-white/15 text-xs font-medium text-blue-100 self-start sm:self-auto">
+              <i data-lucide="calendar" class="w-3.5 h-3.5 text-blue-300"></i>
+              <span>TCMB Aralık 2026 Dilimleri Geçerli</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- Metric 1: Total Debt -->
+            <div class="bg-white/10 rounded-xl p-4 border border-white/15">
+              <p class="text-xs font-medium text-blue-100">Toplam Kart Borcu</p>
+              <p id="hero-total-debt" class="text-2xl font-extrabold text-white mt-1">0 TL</p>
+              <p id="hero-card-count" class="text-[11px] text-blue-200 mt-1">0 kayıtlı kart</p>
+            </div>
+
+            <!-- Metric 2: Mandatory Minimum -->
+            <div class="bg-white/10 rounded-xl p-4 border border-white/15">
+              <p class="text-xs font-medium text-blue-100">Ödenmesi Gereken Asgari Tutar</p>
+              <p id="hero-total-min" class="text-2xl font-extrabold text-amber-300 mt-1">0 TL</p>
+              <p class="text-[11px] text-blue-200 mt-1">Gecikmeye düşmemek için alt sınır</p>
+            </div>
+
+            <!-- Metric 3: Monthly Tax Cost -->
+            <div class="bg-[#DC2626]/20 rounded-xl p-4 border border-red-400/35">
+              <p class="text-xs font-medium text-red-100">Aylık Vergi Yükü (KKDF + BSMV)</p>
+              <p id="hero-tax-leak" class="text-2xl font-extrabold text-red-200 mt-1">0 TL</p>
+              <p class="text-[11px] text-red-200/80 mt-1">Faize eklenen %30 yasal vergi</p>
+            </div>
+
+            <!-- Metric 4: 6-Month Savings -->
+            <div class="bg-[#0E9F6E]/25 rounded-xl p-4 border border-emerald-400/40">
+              <p class="text-xs font-medium text-emerald-100">6 Aylık Faiz ve Vergi Tasarrufu</p>
+              <p id="hero-six-month-savings" class="text-2xl font-extrabold text-emerald-300 mt-1">0 TL</p>
+              <p class="text-[11px] text-emerald-100/85 mt-1">Eşit ödemeye kıyasla cebinizde kalan</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Grid: Left (Cards & Budget) + Right (Action Plan & Chart) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- LEFT COLUMN (5 cols): Budget + Card Manager -->
+        <div class="lg:col-span-5 space-y-6">
+
+          <!-- Budget Input Card -->
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-[#D6E2F0]">
+            <div class="flex items-center justify-between mb-3">
+              <label for="budget-input" class="text-sm font-bold text-[#002D72] flex items-center gap-2">
+                <i data-lucide="wallet" class="w-4 h-4 text-[#0072CE]"></i>
+                Aylık Ödeme Bütçeniz
+              </label>
+              <span id="budget-status-pill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#E6EFFA] text-[#0052A5]">
+                Plan Hazır
+              </span>
+            </div>
+
+            <div class="flex items-center gap-3 mb-3">
+              <div class="relative flex-1">
+                <input type="number" id="budget-input" min="0" step="500" value="110000"
+                  oninput="handleBudgetChange(this.value)"
+                  class="w-full pl-4 pr-12 py-2.5 text-lg font-extrabold text-[#0D1B3E] bg-[#F2F6FC] border border-[#D6E2F0] rounded-xl focus:ring-2 focus:ring-[#0072CE] focus:border-[#0072CE] outline-none" />
+                <span class="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-bold text-[#4A5E7A]">TL</span>
+              </div>
+              <button onclick="setBudgetToMin()" title="Asgari Tutara Eşitle"
+                class="px-3.5 py-2.5 text-xs font-bold bg-[#E6EFFA] hover:bg-[#D6E2F0] text-[#002D72] rounded-xl transition-colors whitespace-nowrap">
+                Asgariye Eşitle
+              </button>
+            </div>
+
+            <input type="range" id="budget-slider" min="0" max="300000" step="1000" value="110000"
+              oninput="handleBudgetChange(this.value)" class="w-full" />
+
+            <div class="flex justify-between text-[11px] font-medium text-[#4A5E7A] mt-1.5">
+              <span>0 TL</span>
+              <span id="slider-min-marker" class="text-[#D97706] font-semibold">Asgari: 0 TL</span>
+              <span id="slider-max-marker">Toplam: 0 TL</span>
+            </div>
+
+            <div id="budget-warning-box" class="hidden mt-3 p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-[#DC2626] flex items-start gap-2">
+              <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0 mt-0.5 text-[#DC2626]"></i>
+              <span id="budget-warning-text">Bütçeniz toplam asgari tutarın altında kalıyor. Eksik kalan asgari kısma gecikme faizi işler.</span>
+            </div>
+          </div>
+
+          <!-- Card Portfolio Manager -->
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-[#D6E2F0]">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <h3 class="text-base font-bold text-[#002D72] flex items-center gap-2">
+                <i data-lucide="credit-card" class="w-4 h-4 text-[#0072CE]"></i>
+                Kredi Kartlarınız
+              </h3>
+              <div class="flex items-center gap-1.5 no-print">
+                <button onclick="loadSampleCards()"
+                  class="px-2.5 py-1 text-xs font-semibold bg-[#E6EFFA] hover:bg-[#D6E2F0] text-[#0052A5] rounded-lg transition-colors">
+                  Örnek Kartları Yükle
+                </button>
+                <button onclick="clearAllCards()"
+                  class="px-2.5 py-1 text-xs font-semibold bg-red-50 hover:bg-red-100 text-[#DC2626] rounded-lg transition-colors">
+                  Temizle
+                </button>
+              </div>
+            </div>
+
+            <!-- Cards List -->
+            <div id="cards-list" class="space-y-3 mb-5">
+              <!-- Populated by JS -->
+            </div>
+
+            <!-- Add / Edit Card Form -->
+            <form id="card-form" onsubmit="handleCardSubmit(event)" class="bg-[#F2F6FC] p-4 rounded-xl border border-[#D6E2F0] space-y-3 no-print">
+              <div class="flex items-center justify-between">
+                <h4 id="form-title" class="text-xs font-bold uppercase tracking-wider text-[#002D72]">Yeni Kart Ekle</h4>
+                <button type="button" id="btn-cancel-edit" onclick="cancelEdit()" class="hidden text-xs font-semibold text-[#DC2626] hover:underline">
+                  Vazgeç
+                </button>
+              </div>
+              <input type="hidden" id="edit-card-id" value="" />
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[11px] font-semibold text-[#4A5E7A] mb-1">Kart Adı</label>
+                  <input type="text" id="input-card-name" required placeholder="Örn: Worldcard"
+                    class="w-full px-3 py-2 text-sm bg-white border border-[#D6E2F0] rounded-lg focus:ring-2 focus:ring-[#0072CE] outline-none text-[#0D1B3E]" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-[#4A5E7A] mb-1">Hesap Kesim Günü (1-31)</label>
+                  <input type="number" id="input-card-day" min="1" max="31" value="15" required
+                    class="w-full px-3 py-2 text-sm bg-white border border-[#D6E2F0] rounded-lg focus:ring-2 focus:ring-[#0072CE] outline-none text-[#0D1B3E]" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[11px] font-semibold text-[#4A5E7A] mb-1">Kart Limiti (TL)</label>
+                  <input type="number" id="input-card-limit" min="1000" step="1000" required placeholder="150000"
+                    class="w-full px-3 py-2 text-sm bg-white border border-[#D6E2F0] rounded-lg focus:ring-2 focus:ring-[#0072CE] outline-none text-[#0D1B3E]" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-[#4A5E7A] mb-1">Güncel Dönem Borcu (TL)</label>
+                  <input type="number" id="input-card-debt" min="0" step="100" required placeholder="65000"
+                    class="w-full px-3 py-2 text-sm bg-white border border-[#D6E2F0] rounded-lg focus:ring-2 focus:ring-[#0072CE] outline-none text-[#0D1B3E]" />
+                </div>
+              </div>
+
+              <label class="flex items-center gap-2 text-xs text-[#0D1B3E] cursor-pointer pt-1">
+                <input type="checkbox" id="input-card-cash" class="rounded border-[#D6E2F0] text-[#0052A5] focus:ring-[#0072CE]" />
+                <span>Nakit Avans / KMH borcu (Sabit %4,08 akdi faiz)</span>
+              </label>
+
+              <button type="submit" id="btn-submit-card"
+                class="w-full py-2.5 bg-[#0052A5] hover:bg-[#002D72] text-white text-sm font-bold rounded-xl transition-colors flex items-center justify-center gap-2 shadow-sm">
+                <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                Yeni Kart Ekle
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN (7 cols): Exact Payment Action Plan + 6-Month Chart -->
+        <div class="lg:col-span-7 space-y-6">
+
+          <!-- Exact Payment Action Plan Card (With Paywall Preview Support) -->
+          <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-[#D6E2F0] relative overflow-hidden">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <h3 class="text-base sm:text-lg font-extrabold text-[#002D72] flex items-center gap-2">
+                  <i data-lucide="list-checks" class="w-5 h-5 text-[#0072CE]"></i>
+                  Ödeme Sırası ve Aksiyon Planı
+                </h3>
+                <p class="text-xs text-[#4A5E7A] mt-0.5">Önce tüm kartların asgari tutarı kapatılır; artan bütçe en yüksek faizli karta aktarılır.</p>
+              </div>
+              <button onclick="window.print()" class="no-print inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#E6EFFA] hover:bg-[#D6E2F0] text-[#002D72] text-xs font-bold transition-colors">
+                <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                PDF / Yazdır
+              </button>
+            </div>
+
+            <!-- Action Plan Content Wrapper (Blurred when Satış Modu is ON) -->
+            <div id="action-plan-wrapper" class="relative min-h-[260px]">
+              <div id="action-plan-content" class="space-y-3 transition-all duration-300">
+                <!-- Populated by JS -->
+              </div>
+
+              <!-- Paywall Overlay (Shown only when Satış Modu is ON) -->
+              <div id="paywall-overlay" class="hidden absolute inset-0 z-20 flex items-center justify-center p-4 bg-[#F2F6FC]/60 backdrop-blur-[2px] rounded-xl">
+                <div class="bg-[#002D72] text-white p-6 rounded-2xl shadow-2xl border border-[#0052A5] max-w-md w-full text-center">
+                  <div class="w-12 h-12 rounded-2xl bg-[#0072CE]/25 border border-[#0072CE]/60 text-white flex items-center justify-center mx-auto mb-3">
+                    <i data-lucide="lock" class="w-6 h-6"></i>
+                  </div>
+                  <h4 class="text-lg font-extrabold leading-snug text-white">
+                    Bankalara fazladan <span id="paywall-savings-amount" class="text-emerald-300">0 TL</span> faiz ödemeyin
+                  </h4>
+                  <p class="text-xs text-blue-100 mt-2 leading-relaxed">
+                    Hangi karta bu ay tam olarak kaç TL yatırmanız gerektiğini gösteren 6 aylık ödeme planını açın.
+                  </p>
+                  <button onclick="simulateUnlock()" class="mt-5 w-full py-3 px-4 rounded-xl bg-[#0072CE] hover:bg-[#0052A5] text-white font-extrabold text-sm transition-colors shadow-lg">
+                    Planı Aç
+                  </button>
+                  <p class="text-[11px] text-blue-200 font-medium mt-3">
+                    Tek Seferlik Ödeme — 1.000 TL (Abonelik Yok)
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 6-Month Debt Projection Chart -->
+          <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-[#D6E2F0] print-break-avoid">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <h3 class="text-base font-extrabold text-[#002D72] flex items-center gap-2">
+                  <i data-lucide="line-chart" class="w-5 h-5 text-[#0072CE]"></i>
+                  6 Aylık Borç Azalma Karşılaştırması
+                </h3>
+                <p class="text-xs text-[#4A5E7A] mt-0.5">Aynı aylık bütçeyle ödeme sıranızın toplam borcunuza etkisi</p>
+              </div>
+            </div>
+            <div class="relative h-72 w-full">
+              <canvas id="projectionChart"></canvas>
+            </div>
+            <div id="projection-summary" class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4 pt-4 border-t border-[#E6EFFA] text-xs">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 2: PEŞİN Mİ, TAKSİT + PPF Mİ?                                 -->
+    <!-- ===================================================================== -->
+    <section id="tab-ppf" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Inputs Panel -->
+        <div class="lg:col-span-5 bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-[#D6E2F0] space-y-4">
+          <div>
+            <h2 class="text-lg font-extrabold text-[#002D72] flex items-center gap-2">
+              <i data-lucide="calculator" class="w-5 h-5 text-[#0072CE]"></i>
+              Peşin İndirimi mi, Taksit + Para Piyasası Fonu (PPF) mu?
+            </h2>
+            <p class="text-xs text-[#4A5E7A] mt-1">
+              Elinizdeki nakdi peşin indirimle harcamak mı, yoksa Para Piyasası Fonu'nda (PPF) değerlendirip taksitleri fondan ödemek mi daha kârlı?
+            </p>
+          </div>
+
+          <div class="space-y-3.5">
+            <div>
+              <label class="block text-xs font-bold text-[#0D1B3E] mb-1">Ürün Fiyatı (TL)</label>
+              <input type="number" id="ppf-price" value="60000" min="100" step="500" oninput="calculatePPF()"
+                class="w-full px-3.5 py-2.5 text-base font-bold bg-[#F2F6FC] border border-[#D6E2F0] rounded-xl focus:ring-2 focus:ring-[#0072CE] outline-none text-[#0D1B3E]" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-[#0D1B3E] mb-1">Peşin Alımda İndirim (%)</label>
+                <input type="number" id="ppf-cash-discount" value="5" min="0" max="50" step="0.5" oninput="calculatePPF()"
+                  class="w-full px-3.5 py-2.5 text-sm font-bold bg-[#F2F6FC] border border-[#D6E2F0] rounded-xl focus:ring-2 focus:ring-[#0072CE] outline-none text-[#0D1B3E]" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-[#0D1B3E] mb-1">Taksit Sayısı</label>
+                <select id="ppf-installments" onchange="calculatePPF()"
+                  class="w-full px-3.5 py-2.5 text-sm font-bold bg-[#F2F6FC] border border-[#D6E2F0] rounded-xl focus:ring-2 focus:ring-[#0072CE] outline-none text-[#0D1B3E]">
+                  <option value="2">2 Taksit</option>
+                  <option value="3">3 Taksit</option>
+                  <option value="4">4 Taksit</option>
+                  <option value="6" selected>6 Taksit</option>
+                  <option value="9">9 Taksit</option>
+                  <option value="12">12 Taksit</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-[#0D1B3E] mb-1">Taksit Vade Farkı (%)</label>
+                <input type="number" id="ppf-commission" value="0" min="0" max="50" step="0.5" oninput="calculatePPF()"
+                  class="w-full px-3.5 py-2.5 text-sm font-bold bg-[#F2F6FC] border border-[#D6E2F0] rounded-xl focus:ring-2 focus:ring-[#0072CE] outline-none text-[#0D1B3E]" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-[#0D1B3E] mb-1">Aylık Net PPF Getirisi (%)</label>
+                <input type="number" id="ppf-yield" value="3.1" min="0" max="15" step="0.1" oninput="calculatePPF()"
+                  class="w-full px-3.5 py-2.5 text-sm font-bold bg-[#E6EFFA] border border-[#0072CE]/40 text-[#002D72] rounded-xl focus:ring-2 focus:ring-[#0072CE] outline-none" />
+              </div>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-[#F2F6FC] border border-[#D6E2F0] text-xs text-[#4A5E7A] leading-relaxed">
+            <strong class="text-[#002D72]">Hesaplama Mantığı:</strong> Ürünün peşin indirimli tutarı kadar nakdinizin olduğu varsayılır. Bu para her ay PPF'de bileşik getiri üretirken, her ay sonunda taksit tutarı fondan ödenir. Vade sonunda fonda kalan tutar net kazancınızı gösterir.
+          </div>
+        </div>
+
+        <!-- Results Panel -->
+        <div class="lg:col-span-7 space-y-5">
+          <!-- Verdict Banner -->
+          <div id="ppf-verdict-banner" class="rounded-2xl p-6 text-white shadow-lg bg-[#0E9F6E]">
+            <p class="text-xs font-bold uppercase tracking-wider opacity-90">Net Kazanç Farkı</p>
+            <h3 id="ppf-verdict-title" class="text-2xl sm:text-3xl font-extrabold mt-1">Taksit + PPF ile 0 TL Kârdasınız</h3>
+            <p id="ppf-verdict-sub" class="text-sm opacity-95 mt-1.5"></p>
+          </div>
+
+          <!-- Side-by-Side Comparison Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-[#D6E2F0]">
+              <span class="text-xs font-bold uppercase tracking-wider text-[#4A5E7A]">Peşin Ödeme</span>
+              <p id="ppf-cash-total" class="text-2xl font-extrabold text-[#002D72] mt-1">0 TL</p>
+              <p id="ppf-cash-detail" class="text-xs text-[#4A5E7A] mt-1">İndirimli tek seferde ödeme</p>
+            </div>
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-[#D6E2F0]">
+              <span class="text-xs font-bold uppercase tracking-wider text-[#0072CE]">Taksitli Toplam</span>
+              <p id="ppf-inst-total" class="text-2xl font-extrabold text-[#002D72] mt-1">0 TL</p>
+              <p id="ppf-inst-detail" class="text-xs text-[#4A5E7A] mt-1">Aylık taksit tutarı</p>
+            </div>
+          </div>
+
+          <!-- Month-by-Month PPF Balance Table -->
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-[#D6E2F0]">
+            <h4 class="text-sm font-extrabold text-[#002D72] mb-3">Ay Ay Bakiye Tablosu</h4>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead>
+                  <tr class="border-b border-[#D6E2F0] text-[#4A5E7A]">
+                    <th class="py-2 pr-3 font-semibold">Ay</th>
+                    <th class="py-2 px-3 font-semibold">Dönem Başı Fon</th>
+                    <th class="py-2 px-3 font-semibold text-[#0E9F6E]">+ PPF Getirisi</th>
+                    <th class="py-2 px-3 font-semibold text-[#DC2626]">- Taksit Ödemesi</th>
+                    <th class="py-2 pl-3 font-semibold text-right">Ay Sonu Bakiye</th>
+                  </tr>
+                </thead>
+                <tbody id="ppf-table-body" class="divide-y divide-[#E6EFFA]">
+                  <!-- Populated by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 3: FAİZ & VERGİ REHBERİ                                        -->
+    <!-- ===================================================================== -->
+    <section id="tab-guide" class="hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-extrabold text-[#002D72]">Kredi Kartı Faiz ve Vergi Rehberi</h2>
+          <p class="text-sm text-[#4A5E7A] mt-0.5">BDDK asgari ödeme oranları ve TCMB Aralık 2026 / Ocak 2027 kademeli faiz dilimleri</p>
+        </div>
+        <button onclick="window.print()" class="no-print inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0052A5] hover:bg-[#002D72] text-white text-xs font-bold transition-colors">
+          <i data-lucide="printer" class="w-4 h-4"></i>
+          Rehberi Yazdır / PDF Kaydet
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <!-- Card 1: KKDF + BSMV -->
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-[#D6E2F0]">
+          <div class="w-10 h-10 rounded-xl bg-red-50 text-[#DC2626] flex items-center justify-center mb-3">
+            <i data-lucide="percent" class="w-5 h-5"></i>
+          </div>
+          <h3 class="text-base font-extrabold text-[#002D72]">Faize Eklenen %30 Vergi Yükü</h3>
+          <p class="text-xs text-[#4A5E7A] mt-2 leading-relaxed">
+            Kredi kartı ekstrelerinde açıklanan aylık faiz oranı son maliyet değildir. İşleyen her 100 TL faizin üzerine <strong>%15 KKDF</strong> ve <strong>%15 BSMV</strong> eklenir.
+          </p>
+          <div class="mt-4 p-3 rounded-xl bg-red-50/70 border border-red-100 text-xs space-y-1">
+            <div class="flex justify-between"><span>Açıklanan Akdi Faiz:</span><strong>%4,08</strong></div>
+            <div class="flex justify-between text-[#DC2626]"><span>KKDF (%15) + BSMV (%15):</span><strong>+%1,224</strong></div>
+            <div class="flex justify-between pt-1 border-t border-red-200 font-extrabold text-[#DC2626]">
+              <span>Gerçek Aylık Maliyet:</span><span>%5,304</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: BDDK Asgari Ödeme -->
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-[#D6E2F0]">
+          <div class="w-10 h-10 rounded-xl bg-amber-50 text-[#D97706] flex items-center justify-center mb-3">
+            <i data-lucide="shield-alert" class="w-5 h-5"></i>
+          </div>
+          <h3 class="text-base font-extrabold text-[#002D72]">BDDK Asgari Ödeme Oranları</h3>
+          <p class="text-xs text-[#4A5E7A] mt-2 leading-relaxed">
+            Asgari ödeme oranı kartınızın dönem borcuna değil, <strong>toplam kredi kartı limitinize</strong> göre belirlenir:
+          </p>
+          <ul class="mt-4 space-y-2 text-xs">
+            <li class="flex justify-between p-2.5 rounded-lg bg-[#F2F6FC]">
+              <span class="font-medium text-[#0D1B3E]">Limit ≤ 50.000 TL</span>
+              <strong class="text-[#0E9F6E]">%20</strong>
+            </li>
+            <li class="flex justify-between p-2.5 rounded-lg bg-[#F2F6FC]">
+              <span class="font-medium text-[#0D1B3E]">Limit &gt; 50.000 TL</span>
+              <strong class="text-[#D97706]">%40</strong>
+            </li>
+          </ul>
+          <p class="text-[11px] text-[#4A5E7A] mt-3">
+            Bir takvim yılında 3 kez asgari tutarın altında ödeme yaparsanız kartınız nakit kullanıma, art arda 3 kez yaparsanız tamamen kullanıma kapatılır.
+          </p>
+        </div>
+
+        <!-- Card 3: TCMB Faiz Dilimleri -->
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-[#D6E2F0]">
+          <div class="w-10 h-10 rounded-xl bg-[#E6EFFA] text-[#0052A5] flex items-center justify-center mb-3">
+            <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+          </div>
+          <h3 class="text-base font-extrabold text-[#002D72]">TCMB Kademeli Faiz Dilimleri</h3>
+          <p class="text-xs text-[#4A5E7A] mt-2 leading-relaxed">
+            Dönem borcunuz aşağıdaki eşikleri aştığında kartın tamamına bir üst kademenin faizi uygulanır. Küçük bir ek ödemeyle alt dilime inmek ciddi tasarruf sağlar.
+          </p>
+          <div class="mt-4 space-y-2 text-[11px]">
+            <div class="p-2.5 rounded-lg bg-[#F2F6FC] flex justify-between">
+              <span>&lt; 30 bin TL (Oca'27: 40 bin)</span>
+              <strong class="text-[#002D72]">Akdi %3,08</strong>
+            </div>
+            <div class="p-2.5 rounded-lg bg-[#F2F6FC] flex justify-between">
+              <span>30–180 bin TL (Oca'27: 40–200)</span>
+              <strong class="text-[#0052A5]">Akdi %3,58</strong>
+            </div>
+            <div class="p-2.5 rounded-lg bg-[#F2F6FC] flex justify-between">
+              <span>&gt; 180 bin TL (Oca'27: 200 bin)</span>
+              <strong class="text-[#DC2626]">Akdi %4,08</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-[#D6E2F0] py-5 mt-8 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#4A5E7A]">
+      <p><strong class="text-[#002D72]">KartKalkanı</strong> — Tüm hesaplamalar cihazınızda (tarayıcıda) yapılır. Verileriniz hiçbir sunucuya gönderilmez.</p>
+      <p>Bilgilendirme amaçlıdır; kesin tutarlar için bankanızın ekstre verilerini esas alınız.</p>
+    </div>
+  </footer>
+
+  <!-- ======================================================================= -->
+  <!-- APPLICATION LOGIC (100% Client-Side)                                    -->
+  <!-- ======================================================================= -->
+  <script>
+    // -------------------------------------------------------------------------
+    // 1. CONSTANTS & TURKISH BANKING RULES
+    // -------------------------------------------------------------------------
+    const STORAGE_KEY = 'kartkalkani_cards_v2';
+    const TAX_MULTIPLIER = 1.30; // %15 KKDF + %15 BSMV = 1.30x on interest
+
+    const TCMB_BRACKETS = {
+      dec2026: {
+        label: 'Aralık 2026',
+        tier1Max: 30000,
+        tier2Max: 180000,
+        rates: {
+          tier1: { akdi: 3.08, gecikme: 3.38 },
+          tier2: { akdi: 3.58, gecikme: 3.88 },
+          tier3: { akdi: 4.08, gecikme: 4.38 },
+          cash:  { akdi: 4.08, gecikme: 4.38 }
+        }
+      },
+      jan2027: {
+        label: 'Ocak 2027',
+        tier1Max: 40000,
+        tier2Max: 200000,
+        rates: {
+          tier1: { akdi: 3.08, gecikme: 3.38 },
+          tier2: { akdi: 3.58, gecikme: 3.88 },
+          tier3: { akdi: 4.08, gecikme: 4.38 },
+          cash:  { akdi: 4.08, gecikme: 4.38 }
+        }
+      }
+    };
+
+    const SAMPLE_CARDS = [
+      { id: 'c1', name: 'Worldcard', limit: 220000, debt: 195000, day: 15, isCash: false },
+      { id: 'c2', name: 'Bonus Card', limit: 120000, debt: 65000, day: 20, isCash: false },
+      { id: 'c3', name: 'Maximum Card', limit: 45000, debt: 22000, day: 25, isCash: false }
+    ];
+
+    // -------------------------------------------------------------------------
+    // 2. APPLICATION STATE
+    // -------------------------------------------------------------------------
+    let state = {
+      cards: [],
+      budget: 130000,
+      bracketVersion: 'dec2026',
+      paywallMode: false,
+      activeTab: 'optimizer'
+    };
+
+    let projectionChartInstance = null;
+
+    // -------------------------------------------------------------------------
+    // 3. FORMATTING HELPERS (TURKISH LOCALE)
+    // -------------------------------------------------------------------------
+    function formatTL(amount) {
+      return new Intl.NumberFormat('tr-TR', {
+        maximumFractionDigits: 0
+      }).format(Math.round(amount)) + ' TL';
+    }
+
+    function formatPercent(rate, decimals = 2) {
+      return '%' + new Intl.NumberFormat('tr-TR', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      }).format(rate);
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = type === 'error'
+        ? 'bg-[#DC2626] text-white'
+        : type === 'info'
+          ? 'bg-[#002D72] text-white'
+          : 'bg-[#0E9F6E] text-white';
+
+      toast.className = `${colors} px-4 py-2.5 rounded-xl shadow-lg text-xs font-bold flex items-center gap-2 transition-all duration-300`;
+      toast.innerHTML = `<span>${message}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. CORE TURKISH BANKING MATH
+    // -------------------------------------------------------------------------
+    function getMinPaymentRate(limit) {
+      return limit <= 50000 ? 0.20 : 0.40;
+    }
+
+    function getTCMBRates(debt, isCash, version = state.bracketVersion) {
+      const cfg = TCMB_BRACKETS[version];
+      if (isCash) return { ...cfg.rates.cash, tierName: 'Nakit Avans / KMH' };
+      if (debt < cfg.tier1Max) return { ...cfg.rates.tier1, tierName: `< ${formatTL(cfg.tier1Max)}` };
+      if (debt <= cfg.tier2Max) return { ...cfg.rates.tier2, tierName: `${formatTL(cfg.tier1Max)} - ${formatTL(cfg.tier2Max)}` };
+      return { ...cfg.rates.tier3, tierName: `> ${formatTL(cfg.tier2Max)}` };
+    }
+
+    function getEffectiveMonthlyRate(akdiRatePercent) {
+      return (akdiRatePercent / 100) * TAX_MULTIPLIER;
+    }
+
+    function computeOptimizedPlan(cards, totalBudget, version = state.bracketVersion) {
+      const cfg = TCMB_BRACKETS[version];
+      let remainingBudget = Math.max(0, totalBudget);
+
+      const items = cards.map(c => {
+        const minRate = getMinPaymentRate(c.limit);
+        const minPayment = c.debt * minRate;
+        const rates = getTCMBRates(c.debt, c.isCash, version);
+        const effAkdi = getEffectiveMonthlyRate(rates.akdi);
+        return {
+          ...c,
+          minRate,
+          minPayment,
+          akdiRate: rates.akdi,
+          gecikmeRate: rates.gecikme,
+          effAkdi,
+          tierName: rates.tierName,
+          allocated: 0,
+          cliffCrossed: null
+        };
+      });
+
+      const totalMin = items.reduce((s, x) => s + x.minPayment, 0);
+      if (totalMin > 0) {
+        if (remainingBudget >= totalMin) {
+          items.forEach(item => {
+            item.allocated = item.minPayment;
+            remainingBudget -= item.minPayment;
+          });
+        } else {
+          const sortedForMin = [...items].sort((a, b) => b.gecikmeRate - a.gecikmeRate);
+          for (const item of sortedForMin) {
+            const pay = Math.min(item.minPayment, remainingBudget);
+            item.allocated = pay;
+            remainingBudget -= pay;
+          }
+        }
+      }
+
+      const sortedForExtra = [...items].sort((a, b) => {
+        if (b.effAkdi !== a.effAkdi) return b.effAkdi - a.effAkdi;
+        return b.debt - a.debt;
+      });
+
+      for (const item of sortedForExtra) {
+        if (remainingBudget <= 0) break;
+        const maxExtra = Math.max(0, item.debt - item.allocated);
+        const extra = Math.min(maxExtra, remainingBudget);
+        item.allocated += extra;
+        remainingBudget -= extra;
+      }
+
+      items.forEach(item => {
+        item.remainingDebt = Math.max(0, item.debt - item.allocated);
+        const unpaidMin = Math.max(0, item.minPayment - item.allocated);
+        const akdiBase = Math.max(0, item.remainingDebt - unpaidMin);
+
+        const rawAkdiInterest = akdiBase * (item.akdiRate / 100);
+        const rawGecikmeInterest = unpaidMin * (item.gecikmeRate / 100);
+        const totalRawInterest = rawAkdiInterest + rawGecikmeInterest;
+
+        item.taxAmount = totalRawInterest * 0.30;
+        item.totalInterestAndTax = totalRawInterest * TAX_MULTIPLIER;
+
+        if (!item.isCash) {
+          if (item.debt > cfg.tier2Max && item.remainingDebt <= cfg.tier2Max) {
+            item.cliffCrossed = `${formatTL(cfg.tier2Max)} sınırının altına indi (%4,08 → %3,58)!`;
+          } else if (item.debt >= cfg.tier1Max && item.remainingDebt < cfg.tier1Max && item.remainingDebt > 0) {
+            item.cliffCrossed = `${formatTL(cfg.tier1Max)} sınırının altına indi (%3,58 → %3,08)!`;
+          }
+        }
+      });
+
+      return items;
+    }
+
+    function simulateSixMonths(cards, monthlyBudget, strategy) {
+      let simCards = cards.map(c => ({ ...c }));
+      const balances = [simCards.reduce((s, c) => s + c.debt, 0)];
+      let totalInterestPaid = 0;
+
+      for (let m = 1; m <= 6; m++) {
+        const totalDebt = simCards.reduce((s, c) => s + c.debt, 0);
+        if (totalDebt <= 1) {
+          balances.push(0);
+          continue;
+        }
+
+        let allocations = [];
+        if (strategy === 'min') {
+          allocations = simCards.map(c => c.debt * getMinPaymentRate(c.limit));
+        } else if (strategy === 'equal') {
+          let rem = monthlyBudget;
+          allocations = new Array(simCards.length).fill(0);
+          const activeCount = simCards.filter(c => c.debt > 0).length;
+          if (activeCount > 0) {
+            const share = rem / activeCount;
+            simCards.forEach((c, idx) => {
+              const pay = Math.min(c.debt, share);
+              allocations[idx] = pay;
+              rem -= pay;
+            });
+            if (rem > 0) {
+              simCards.forEach((c, idx) => {
+                const room = Math.max(0, c.debt - allocations[idx]);
+                const extra = Math.min(room, rem);
+                allocations[idx] += extra;
+                rem -= extra;
+              });
+            }
+          }
+        } else {
+          const plan = computeOptimizedPlan(simCards, monthlyBudget, state.bracketVersion);
+          allocations = plan.map(p => p.allocated);
+        }
+
+        simCards = simCards.map((c, idx) => {
+          const pay = allocations[idx] || 0;
+          const minPay = c.debt * getMinPaymentRate(c.limit);
+          const remaining = Math.max(0, c.debt - pay);
+          const rates = getTCMBRates(c.debt, c.isCash, state.bracketVersion);
+
+          const unpaidMin = Math.max(0, minPay - pay);
+          const akdiBase = Math.max(0, remaining - unpaidMin);
+          const rawInterest = (akdiBase * (rates.akdi / 100)) + (unpaidMin * (rates.gecikme / 100));
+          const interestWithTax = rawInterest * TAX_MULTIPLIER;
+
+          totalInterestPaid += interestWithTax;
+          return { ...c, debt: remaining + interestWithTax };
+        });
+
+        balances.push(Math.round(simCards.reduce((s, c) => s + c.debt, 0)));
+      }
+
+      return { balances, totalInterestPaid };
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. RENDERING FUNCTIONS
+    // -------------------------------------------------------------------------
+    function renderAll() {
+      const totalDebt = state.cards.reduce((s, c) => s + c.debt, 0);
+      const totalMin = state.cards.reduce((s, c) => s + (c.debt * getMinPaymentRate(c.limit)), 0);
+
+      const slider = document.getElementById('budget-slider');
+      const maxSlider = Math.max(50000, Math.ceil(totalDebt / 10000) * 10000);
+      slider.max = maxSlider;
+      slider.value = Math.min(state.budget, maxSlider);
+      document.getElementById('budget-input').value = state.budget;
+      document.getElementById('slider-min-marker').textContent = `Asgari: ${formatTL(totalMin)}`;
+      document.getElementById('slider-max-marker').textContent = `Toplam: ${formatTL(totalDebt)}`;
+
+      const warningBox = document.getElementById('budget-warning-box');
+      const statusPill = document.getElementById('budget-status-pill');
+      if (state.cards.length > 0 && state.budget < totalMin) {
+        warningBox.classList.remove('hidden');
+        statusPill.textContent = 'Asgari Altı';
+        statusPill.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-red-100 text-[#DC2626]';
+      } else {
+        warningBox.classList.add('hidden');
+        statusPill.textContent = state.budget >= totalDebt && totalDebt > 0 ? 'Tam Kapanış' : 'Plan Hazır';
+        statusPill.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#E6EFFA] text-[#0052A5]';
+      }
+
+      const plan = computeOptimizedPlan(state.cards, state.budget, state.bracketVersion);
+      const simMin = simulateSixMonths(state.cards, state.budget, 'min');
+      const simEqual = simulateSixMonths(state.cards, state.budget, 'equal');
+      const simOpt = simulateSixMonths(state.cards, state.budget, 'optimized');
+
+      const totalMonthlyTaxLeak = plan.reduce((s, p) => s + p.taxAmount, 0);
+      const savingsVsEqual = Math.max(0, simEqual.totalInterestPaid - simOpt.totalInterestPaid);
+      const savingsVsMin = Math.max(0, simMin.totalInterestPaid - simOpt.totalInterestPaid);
+      const headlineSavings = savingsVsEqual > 100 ? savingsVsEqual : savingsVsMin;
+
+      document.getElementById('hero-total-debt').textContent = formatTL(totalDebt);
+      document.getElementById('hero-card-count').textContent = `${state.cards.length} kayıtlı kart`;
+      document.getElementById('hero-total-min').textContent = formatTL(totalMin);
+      document.getElementById('hero-tax-leak').textContent = formatTL(totalMonthlyTaxLeak);
+      document.getElementById('hero-six-month-savings').textContent = formatTL(headlineSavings);
+      document.getElementById('paywall-savings-amount').textContent = formatTL(headlineSavings);
+
+      renderCardsList();
+      renderActionPlan(plan);
+      renderProjectionChart(simMin, simEqual, simOpt);
+      lucide.createIcons();
+    }
+
+    function renderCardsList() {
+      const container = document.getElementById('cards-list');
+      if (state.cards.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-6 px-4 rounded-xl bg-[#F2F6FC] border border-dashed border-[#D6E2F0]">
+            <p class="text-sm font-semibold text-[#002D72]">Henüz kart eklemediniz.</p>
+            <p class="text-xs text-[#4A5E7A] mt-1">Aşağıdaki formdan kartınızı ekleyin veya "Örnek Kartları Yükle" butonuna tıklayın.</p>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = state.cards.map(card => {
+        const minRate = getMinPaymentRate(card.limit);
+        const rates = getTCMBRates(card.debt, card.isCash, state.bracketVersion);
+        const effRate = rates.akdi * TAX_MULTIPLIER;
+        const utilPct = Math.min(100, Math.round((card.debt / card.limit) * 100));
+
+        return `
+          <div class="p-3.5 rounded-xl border border-[#D6E2F0] bg-white hover:bg-[#F2F6FC]/60 transition-colors">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <h4 class="text-sm font-bold text-[#002D72]">${escapeHtml(card.name)}</h4>
+                  ${card.isCash ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-red-100 text-[#DC2626]">Nakit Avans</span>' : ''}
+                </div>
+                <p class="text-[11px] text-[#4A5E7A] mt-0.5">
+                  Limit: ${formatTL(card.limit)} • Asgari: %${minRate * 100} • Kesim: Ayın ${card.day}'i
+                </p>
+              </div>
+              <div class="text-right">
+                <p class="text-sm font-extrabold text-[#0D1B3E]">${formatTL(card.debt)}</p>
+                <p class="text-[11px] font-semibold text-[#DC2626]">Vergili ${formatPercent(effRate, 2)}/ay</p>
+              </div>
+            </div>
+
+            <!-- Utilization bar -->
+            <div class="w-full h-1.5 bg-[#E6EFFA] rounded-full mt-2.5 overflow-hidden">
+              <div class="h-full rounded-full ${utilPct > 80 ? 'bg-[#DC2626]' : utilPct > 50 ? 'bg-[#D97706]' : 'bg-[#0072CE]'}" style="width: ${utilPct}%"></div>
+            </div>
+
+            <div class="flex items-center justify-between mt-2.5 pt-2 border-t border-[#E6EFFA] no-print">
+              <span class="text-[11px] text-[#4A5E7A]">Limit Kullanımı: %${utilPct}</span>
+              <div class="flex items-center gap-3">
+                <button onclick="editCard('${card.id}')" class="text-xs font-semibold text-[#0052A5] hover:text-[#002D72]">Düzenle</button>
+                <button onclick="deleteCard('${card.id}')" class="text-xs font-semibold text-[#DC2626] hover:underline">Sil</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderActionPlan(plan) {
+      const container = document.getElementById('action-plan-content');
+      if (plan.length === 0) {
+        container.innerHTML = `<p class="text-sm text-[#4A5E7A] py-4 text-center">Ödeme planı oluşturmak için en az bir kart ekleyin.</p>`;
+        return;
+      }
+
+      const sorted = [...plan].sort((a, b) => b.effAkdi - a.effAkdi);
+
+      container.innerHTML = sorted.map((item, index) => {
+        const isPaidOff = item.remainingDebt <= 1;
+        const isUnderMin = item.allocated + 1 < item.minPayment;
+
+        let badgeHtml = `<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#E6EFFA] text-[#0052A5]">Asgari + Ek Ödeme</span>`;
+        if (isPaidOff) {
+          badgeHtml = `<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#0E9F6E] text-white">Borç Kapanıyor</span>`;
+        } else if (isUnderMin) {
+          badgeHtml = `<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-red-100 text-[#DC2626]">Gecikme Riski</span>`;
+        } else if (Math.abs(item.allocated - item.minPayment) < 5) {
+          badgeHtml = `<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-[#D97706]">Yalnızca Asgari</span>`;
+        }
+
+        return `
+          <div class="p-4 rounded-xl border ${isPaidOff ? 'border-emerald-200 bg-emerald-50/40' : 'border-[#D6E2F0] bg-[#F2F6FC]/70'}">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="w-6 h-6 rounded-full bg-[#002D72] text-white text-xs font-extrabold flex items-center justify-center">
+                  ${index + 1}
+                </span>
+                <div>
+                  <h4 class="text-sm font-extrabold text-[#002D72]">${escapeHtml(item.name)}</h4>
+                  <p class="text-[11px] text-[#4A5E7A]">
+                    Akdi ${formatPercent(item.akdiRate)} → Vergili Gerçek Oran <strong class="text-[#DC2626]">${formatPercent(item.akdiRate * TAX_MULTIPLIER, 2)}</strong>
+                  </p>
+                </div>
+              </div>
+              ${badgeHtml}
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-[#D6E2F0]/80 text-xs">
+              <div>
+                <span class="text-[#4A5E7A] block text-[11px]">Bu Ay Yatırılacak</span>
+                <strong class="text-base font-extrabold text-[#0052A5]">${formatTL(item.allocated)}</strong>
+              </div>
+              <div>
+                <span class="text-[#4A5E7A] block text-[11px]">Kalan Borç</span>
+                <strong class="text-sm font-bold text-[#0D1B3E]">${formatTL(item.remainingDebt)}</strong>
+              </div>
+              <div class="text-right">
+                <span class="text-[#4A5E7A] block text-[11px]">Aylık Faiz + Vergi</span>
+                <strong class="text-sm font-bold text-[#DC2626]">${formatTL(item.totalInterestAndTax)}</strong>
+              </div>
+            </div>
+
+            ${item.cliffCrossed ? `
+              <div class="mt-2.5 px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-[#D97706] text-[11px] font-bold flex items-center gap-1.5">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5 shrink-0"></i>
+                <span>Dilim Avantajı: ${item.cliffCrossed}</span>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderProjectionChart(simMin, simEqual, simOpt) {
+      const ctx = document.getElementById('projectionChart').getContext('2d');
+      const labels = ['Bugün', '1. Ay', '2. Ay', '3. Ay', '4. Ay', '5. Ay', '6. Ay'];
+
+      if (projectionChartInstance) {
+        projectionChartInstance.destroy();
+      }
+
+      projectionChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Yalnızca Asgari Ödeme',
+              data: simMin.balances,
+              borderColor: '#DC2626',
+              backgroundColor: 'rgba(220, 38, 38, 0.08)',
+              borderWidth: 2.5,
+              borderDash: [5, 5],
+              tension: 0.3,
+              pointRadius: 3
+            },
+            {
+              label: 'Mevcut Düzende (Eşit Ödeme)',
+              data: simEqual.balances,
+              borderColor: '#D97706',
+              backgroundColor: 'rgba(217, 119, 6, 0.08)',
+              borderWidth: 2.5,
+              tension: 0.3,
+              pointRadius: 3
+            },
+            {
+              label: 'Optimize Edilmiş Plan',
+              data: simOpt.balances,
+              borderColor: '#0072CE',
+              backgroundColor: 'rgba(0, 114, 206, 0.14)',
+              borderWidth: 3.5,
+              fill: true,
+              tension: 0.3,
+              pointRadius: 4,
+              pointBackgroundColor: '#002D72'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: { usePointStyle: true, font: { family: 'Inter', size: 11, weight: '600' }, color: '#0D1B3E' }
+            },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `${ctx.dataset.label}: ${formatTL(ctx.parsed.y)}`
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                font: { family: 'Inter', size: 11 },
+                color: '#4A5E7A',
+                callback: (val) => new Intl.NumberFormat('tr-TR', { notation: 'compact' }).format(val) + ' ₺'
+              },
+              grid: { color: '#E6EFFA' }
+            },
+            x: {
+              ticks: { font: { family: 'Inter', size: 11 }, color: '#4A5E7A' },
+              grid: { display: false }
+            }
+          }
+        }
+      });
+
+      document.getElementById('projection-summary').innerHTML = `
+        <div class="p-3 rounded-xl bg-red-50/70 border border-red-100">
+          <span class="text-[#DC2626] font-semibold block">Yalnızca Asgari (6 Ay Faiz)</span>
+          <strong class="text-sm font-extrabold text-[#DC2626]">${formatTL(simMin.totalInterestPaid)}</strong>
+        </div>
+        <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-100">
+          <span class="text-[#D97706] font-semibold block">Mevcut Düzende Ödeyeceğiniz Faiz</span>
+          <strong class="text-sm font-extrabold text-[#D97706]">${formatTL(simEqual.totalInterestPaid)}</strong>
+        </div>
+        <div class="p-3 rounded-xl bg-[#E6EFFA] border border-[#D6E2F0]">
+          <span class="text-[#0052A5] font-semibold block">Optimize Edilmiş Plan (6 Ay Faiz)</span>
+          <strong class="text-sm font-extrabold text-[#002D72]">${formatTL(simOpt.totalInterestPaid)}</strong>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. MODULE 2: PEŞİN vs TAKSİT + PPF ARBITRAGE CALCULATOR
+    // -------------------------------------------------------------------------
+    function calculatePPF() {
+      const price = Math.max(0, parseFloat(document.getElementById('ppf-price').value) || 0);
+      const cashDiscountPct = Math.max(0, parseFloat(document.getElementById('ppf-cash-discount').value) || 0);
+      const months = parseInt(document.getElementById('ppf-installments').value, 10) || 6;
+      const commissionPct = Math.max(0, parseFloat(document.getElementById('ppf-commission').value) || 0);
+      const monthlyYieldPct = Math.max(0, parseFloat(document.getElementById('ppf-yield').value) || 0);
+
+      const cashPrice = price * (1 - cashDiscountPct / 100);
+      const installmentTotal = price * (1 + commissionPct / 100);
+      const monthlyInstallment = installmentTotal / months;
+      const r = monthlyYieldPct / 100;
+
+      let balance = cashPrice;
+      const rows = [];
+      for (let m = 1; m <= months; m++) {
+        const startBal = balance;
+        const interest = startBal > 0 ? startBal * r : 0;
+        const endBal = startBal + interest - monthlyInstallment;
+        rows.push({ month: m, startBal, interest, payment: monthlyInstallment, endBal });
+        balance = endBal;
+      }
+
+      const finalNetProfit = balance;
+      const banner = document.getElementById('ppf-verdict-banner');
+      const title = document.getElementById('ppf-verdict-title');
+      const sub = document.getElementById('ppf-verdict-sub');
+
+      if (finalNetProfit >= 0) {
+        banner.className = 'rounded-2xl p-6 text-white shadow-lg bg-[#0E9F6E]';
+        title.textContent = `Taksit + PPF ile ${formatTL(finalNetProfit)} Kârdasınız`;
+        sub.textContent = `Peşin ödeyeceğiniz ${formatTL(cashPrice)} tutarı aylık ${formatPercent(monthlyYieldPct, 1)} PPF'de değerlendirip taksitleri fondan ödediğinizde ${months}. ay sonunda cebinizde fazladan ${formatTL(finalNetProfit)} kalır.`;
+      } else {
+        banner.className = 'rounded-2xl p-6 text-white shadow-lg bg-[#002D72]';
+        title.textContent = `Peşin Ödeme ${formatTL(Math.abs(finalNetProfit))} Daha Avantajlı`;
+        sub.textContent = `%${cashDiscountPct} peşin indirimi, ${months} aylık PPF getirisini ve vade farkını geride bırakıyor. Nakit ödeme yapmak daha kârlı.`;
+      }
+
+      document.getElementById('ppf-cash-total').textContent = formatTL(cashPrice);
+      document.getElementById('ppf-cash-detail').textContent = `%${cashDiscountPct} peşin indirimli tek seferde ödeme`;
+      document.getElementById('ppf-inst-total').textContent = formatTL(installmentTotal);
+      document.getElementById('ppf-inst-detail').textContent = `${months} x ${formatTL(monthlyInstallment)} aylık taksit`;
+
+      document.getElementById('ppf-table-body').innerHTML = rows.map(row => `
+        <tr class="hover:bg-[#F2F6FC]">
+          <td class="py-2 pr-3 font-bold text-[#002D72]">${row.month}. Ay</td>
+          <td class="py-2 px-3 text-[#4A5E7A]">${formatTL(row.startBal)}</td>
+          <td class="py-2 px-3 font-semibold text-[#0E9F6E]">+${formatTL(row.interest)}</td>
+          <td class="py-2 px-3 font-semibold text-[#DC2626]">-${formatTL(row.payment)}</td>
+          <td class="py-2 pl-3 text-right font-extrabold ${row.endBal >= 0 ? 'text-[#0D1B3E]' : 'text-[#DC2626]'}">${formatTL(row.endBal)}</td>
+        </tr>
+      `).join('');
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. USER INTERACTIONS & STORAGE
+    // -------------------------------------------------------------------------
+    function saveCards() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.cards));
+      } catch (e) {}
+    }
+
+    function loadCards() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            state.cards = parsed;
+            return;
+          }
+        }
+      } catch (e) {}
+      state.cards = JSON.parse(JSON.stringify(SAMPLE_CARDS));
+    }
+
+    function loadSampleCards() {
+      state.cards = JSON.parse(JSON.stringify(SAMPLE_CARDS));
+      state.budget = 130000;
+      saveCards();
+      renderAll();
+      showToast('Örnek kredi kartları yüklendi.');
+    }
+
+    function clearAllCards() {
+      state.cards = [];
+      saveCards();
+      renderAll();
+      showToast('Tüm kartlar temizlendi.', 'info');
+    }
+
+    function handleBudgetChange(val) {
+      state.budget = Math.max(0, parseFloat(val) || 0);
+      renderAll();
+    }
+
+    function setBudgetToMin() {
+      const totalMin = state.cards.reduce((s, c) => s + (c.debt * getMinPaymentRate(c.limit)), 0);
+      state.budget = Math.ceil(totalMin);
+      renderAll();
+      showToast('Bütçe asgari ödeme tutarına eşitlendi.', 'info');
+    }
+
+    function handleCardSubmit(e) {
+      e.preventDefault();
+      const editId = document.getElementById('edit-card-id').value;
+      const name = document.getElementById('input-card-name').value.trim();
+      const limit = Math.max(1000, parseFloat(document.getElementById('input-card-limit').value) || 0);
+      const debt = Math.max(0, parseFloat(document.getElementById('input-card-debt').value) || 0);
+      const day = Math.min(31, Math.max(1, parseInt(document.getElementById('input-card-day').value, 10) || 15));
+      const isCash = document.getElementById('input-card-cash').checked;
+
+      if (!name) return;
+
+      if (editId) {
+        const idx = state.cards.findIndex(c => c.id === editId);
+        if (idx !== -1) {
+          state.cards[idx] = { id: editId, name, limit, debt, day, isCash };
+          showToast(`${name} güncellendi.`);
+        }
+        cancelEdit();
+      } else {
+        state.cards.push({
+          id: 'c_' + Date.now(),
+          name,
+          limit,
+          debt,
+          day,
+          isCash
+        });
+        document.getElementById('card-form').reset();
+        document.getElementById('input-card-day').value = 15;
+        showToast(`${name} listenize eklendi.`);
+      }
+
+      saveCards();
+      renderAll();
+    }
+
+    function editCard(id) {
+      const card = state.cards.find(c => c.id === id);
+      if (!card) return;
+      document.getElementById('edit-card-id').value = card.id;
+      document.getElementById('input-card-name').value = card.name;
+      document.getElementById('input-card-limit').value = card.limit;
+      document.getElementById('input-card-debt').value = card.debt;
+      document.getElementById('input-card-day').value = card.day;
+      document.getElementById('input-card-cash').checked = !!card.isCash;
+
+      document.getElementById('form-title').textContent = 'Kart Bilgilerini Güncelle';
+      document.getElementById('btn-submit-card').innerHTML = `<i data-lucide="save" class="w-4 h-4"></i> Değişiklikleri Kaydet`;
+      document.getElementById('btn-cancel-edit').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function cancelEdit() {
+      document.getElementById('edit-card-id').value = '';
+      document.getElementById('card-form').reset();
+      document.getElementById('input-card-day').value = 15;
+      document.getElementById('form-title').textContent = 'Yeni Kart Ekle';
+      document.getElementById('btn-submit-card').innerHTML = `<i data-lucide="plus-circle" class="w-4 h-4"></i> Yeni Kart Ekle`;
+      document.getElementById('btn-cancel-edit').classList.add('hidden');
+      lucide.createIcons();
+    }
+
+    function deleteCard(id) {
+      state.cards = state.cards.filter(c => c.id !== id);
+      saveCards();
+      renderAll();
+      showToast('Kart silindi.', 'info');
+    }
+
+    function setBracketVersion(version) {
+      state.bracketVersion = version;
+      const btnDec = document.getElementById('btn-bracket-dec2026');
+      const btnJan = document.getElementById('btn-bracket-jan2027');
+
+      if (version === 'dec2026') {
+        btnDec.className = 'px-3 py-1 rounded-full font-semibold transition-all bg-[#0072CE] text-white shadow-sm';
+        btnJan.className = 'px-3 py-1 rounded-full font-semibold transition-all text-blue-200 hover:text-white';
+      } else {
+        btnJan.className = 'px-3 py-1 rounded-full font-semibold transition-all bg-[#0072CE] text-white shadow-sm';
+        btnDec.className = 'px-3 py-1 rounded-full font-semibold transition-all text-blue-200 hover:text-white';
+      }
+
+      document.getElementById('bracket-badge').innerHTML = `
+        <i data-lucide="calendar" class="w-3.5 h-3.5 text-blue-300"></i>
+        <span>TCMB ${TCMB_BRACKETS[version].label} Dilimleri Geçerli</span>
+      `;
+      renderAll();
+      showToast(`TCMB ${TCMB_BRACKETS[version].label} faiz dilimleri uygulandı.`, 'info');
+    }
+
+    function togglePaywallMode(enabled) {
+      state.paywallMode = enabled;
+      const content = document.getElementById('action-plan-content');
+      const overlay = document.getElementById('paywall-overlay');
+
+      if (enabled) {
+        content.classList.add('blur-md', 'select-none', 'pointer-events-none', 'opacity-60');
+        overlay.classList.remove('hidden');
+      } else {
+        content.classList.remove('blur-md', 'select-none', 'pointer-events-none', 'opacity-60');
+        overlay.classList.add('hidden');
+      }
+      lucide.createIcons();
+    }
+
+    function simulateUnlock() {
+      document.getElementById('toggle-paywall').checked = false;
+      togglePaywallMode(false);
+      showToast('Önizleme: Ödeme tamamlandı, 6 aylık planınız açıldı.');
+    }
+
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      ['optimizer', 'ppf', 'guide'].forEach(t => {
+        const section = document.getElementById(`tab-${t}`);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (t === tabName) {
+          section.classList.remove('hidden');
+          btn.className = 'tab-btn flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 border-[#0072CE] text-white whitespace-nowrap transition-colors';
+        } else {
+          section.classList.add('hidden');
+          btn.className = 'tab-btn flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 border-transparent text-blue-200 hover:text-white whitespace-nowrap transition-colors';
+        }
+      });
+      if (tabName === 'ppf') calculatePPF();
+      lucide.createIcons();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. INITIALIZATION
+    // -------------------------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      loadCards();
+      renderAll();
+      calculatePPF();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
