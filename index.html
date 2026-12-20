@@ -466,17 +466,30 @@
             </div>
           </div>
 
-          <!-- 6-Month Debt Projection Chart -->
+          <!-- 6-Month Comparison Chart (Default: Cumulative Interest + Tax, Toggleable to Remaining Debt) -->
           <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-[#D6E2F0] print-break-avoid">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
               <div>
-                <h3 class="text-base font-extrabold text-[#002D72] flex items-center gap-2">
+                <h3 id="chart-title" class="text-base font-extrabold text-[#002D72] flex items-center gap-2">
                   <i data-lucide="line-chart" class="w-5 h-5 text-[#0072CE]"></i>
-                  6 Aylık Borç Azalma Karşılaştırması
+                  <span>6 Aylık Biriken Faiz + Vergi Karşılaştırması</span>
                 </h3>
-                <p class="text-xs text-[#4A5E7A] mt-0.5">Aynı aylık bütçeyle ödeme sıranızın toplam borcunuza etkisi</p>
+                <p id="chart-subtitle" class="text-xs text-[#4A5E7A] mt-0.5">Aynı aylık bütçeyle bankalara ödeyeceğiniz toplam faiz ve vergi farkı</p>
+              </div>
+
+              <!-- Chart Mode Toggle -->
+              <div class="inline-flex items-center bg-[#F2F6FC] p-1 rounded-xl border border-[#D6E2F0] text-xs no-print">
+                <button id="btn-chart-interest" onclick="setChartMode('interest')"
+                  class="px-3 py-1.5 rounded-lg font-bold transition-all bg-[#002D72] text-white shadow-sm whitespace-nowrap">
+                  Biriken Faiz + Vergi
+                </button>
+                <button id="btn-chart-debt" onclick="setChartMode('debt')"
+                  class="px-3 py-1.5 rounded-lg font-bold transition-all text-[#4A5E7A] hover:text-[#002D72] whitespace-nowrap">
+                  Kalan Borç
+                </button>
               </div>
             </div>
+
             <div class="relative h-72 w-full">
               <canvas id="projectionChart"></canvas>
             </div>
@@ -759,7 +772,8 @@
       budget: 130000,
       bracketVersion: 'dec2026',
       isUnlocked: false,
-      activeTab: 'optimizer'
+      activeTab: 'optimizer',
+      chartMode: 'interest' // 'interest' (default) | 'debt'
     };
 
     let projectionChartInstance = null;
@@ -946,13 +960,15 @@
 
     function simulateSixMonths(cards, monthlyBudget, strategy) {
       let simCards = cards.map(c => ({ ...c }));
-      const balances = [simCards.reduce((s, c) => s + c.debt, 0)];
+      const balances = [Math.round(simCards.reduce((s, c) => s + c.debt, 0))];
+      const cumulativeInterest = [0];
       let totalInterestPaid = 0;
 
       for (let m = 1; m <= 6; m++) {
         const totalDebt = simCards.reduce((s, c) => s + c.debt, 0);
         if (totalDebt <= 1) {
           balances.push(0);
+          cumulativeInterest.push(Math.round(totalInterestPaid));
           continue;
         }
 
@@ -962,22 +978,21 @@
         } else if (strategy === 'equal') {
           let rem = monthlyBudget;
           allocations = new Array(simCards.length).fill(0);
-          const activeCount = simCards.filter(c => c.debt > 0).length;
-          if (activeCount > 0) {
-            const share = rem / activeCount;
-            simCards.forEach((c, idx) => {
-              const pay = Math.min(c.debt, share);
-              allocations[idx] = pay;
-              rem -= pay;
+          let guard = 0;
+          while (rem > 0.5 && guard < 10) {
+            const eligible = simCards
+              .map((c, idx) => ({ idx, room: Math.max(0, c.debt - allocations[idx]) }))
+              .filter(x => x.room > 0.5);
+            if (eligible.length === 0) break;
+            const share = rem / eligible.length;
+            let spent = 0;
+            eligible.forEach(x => {
+              const pay = Math.min(x.room, share);
+              allocations[x.idx] += pay;
+              spent += pay;
             });
-            if (rem > 0) {
-              simCards.forEach((c, idx) => {
-                const room = Math.max(0, c.debt - allocations[idx]);
-                const extra = Math.min(room, rem);
-                allocations[idx] += extra;
-                rem -= extra;
-              });
-            }
+            rem -= spent;
+            guard++;
           }
         } else {
           const plan = computeOptimizedPlan(simCards, monthlyBudget, state.bracketVersion);
@@ -1000,9 +1015,10 @@
         });
 
         balances.push(Math.round(simCards.reduce((s, c) => s + c.debt, 0)));
+        cumulativeInterest.push(Math.round(totalInterestPaid));
       }
 
-      return { balances, totalInterestPaid };
+      return { balances, cumulativeInterest, totalInterestPaid };
     }
 
     // -------------------------------------------------------------------------
@@ -1324,9 +1340,35 @@
       `;
     }
 
+    function setChartMode(mode) {
+      state.chartMode = mode;
+      const btnInterest = document.getElementById('btn-chart-interest');
+      const btnDebt = document.getElementById('btn-chart-debt');
+      const titleEl = document.getElementById('chart-title').querySelector('span');
+      const subtitleEl = document.getElementById('chart-subtitle');
+
+      if (mode === 'interest') {
+        btnInterest.className = 'px-3 py-1.5 rounded-lg font-bold transition-all bg-[#002D72] text-white shadow-sm whitespace-nowrap';
+        btnDebt.className = 'px-3 py-1.5 rounded-lg font-bold transition-all text-[#4A5E7A] hover:text-[#002D72] whitespace-nowrap';
+        titleEl.textContent = '6 Aylık Biriken Faiz + Vergi Karşılaştırması';
+        subtitleEl.textContent = 'Aynı aylık bütçeyle bankalara ödeyeceğiniz toplam faiz ve vergi farkı';
+      } else {
+        btnDebt.className = 'px-3 py-1.5 rounded-lg font-bold transition-all bg-[#002D72] text-white shadow-sm whitespace-nowrap';
+        btnInterest.className = 'px-3 py-1.5 rounded-lg font-bold transition-all text-[#4A5E7A] hover:text-[#002D72] whitespace-nowrap';
+        titleEl.textContent = '6 Aylık Borç Azalma Karşılaştırması';
+        subtitleEl.textContent = 'Aynı aylık bütçeyle ödeme sıranızın toplam kalan borcunuza etkisi';
+      }
+
+      const simMin = simulateSixMonths(state.cards, state.budget, 'min');
+      const simEqual = simulateSixMonths(state.cards, state.budget, 'equal');
+      const simOpt = simulateSixMonths(state.cards, state.budget, 'optimized');
+      renderProjectionChart(simMin, simEqual, simOpt);
+    }
+
     function renderProjectionChart(simMin, simEqual, simOpt) {
       const ctx = document.getElementById('projectionChart').getContext('2d');
       const labels = ['Bugün', '1. Ay', '2. Ay', '3. Ay', '4. Ay', '5. Ay', '6. Ay'];
+      const isInterestMode = state.chartMode === 'interest';
 
       if (projectionChartInstance) {
         projectionChartInstance.destroy();
@@ -1339,7 +1381,7 @@
           datasets: [
             {
               label: 'Yalnızca Asgari Ödeme',
-              data: simMin.balances,
+              data: isInterestMode ? simMin.cumulativeInterest : simMin.balances,
               borderColor: '#DC2626',
               backgroundColor: 'rgba(220, 38, 38, 0.08)',
               borderWidth: 2.5,
@@ -1349,7 +1391,7 @@
             },
             {
               label: 'Mevcut Düzende (Eşit Ödeme)',
-              data: simEqual.balances,
+              data: isInterestMode ? simEqual.cumulativeInterest : simEqual.balances,
               borderColor: '#D97706',
               backgroundColor: 'rgba(217, 119, 6, 0.08)',
               borderWidth: 2.5,
@@ -1358,7 +1400,7 @@
             },
             {
               label: 'Optimize Edilmiş Plan',
-              data: simOpt.balances,
+              data: isInterestMode ? simOpt.cumulativeInterest : simOpt.balances,
               borderColor: '#0072CE',
               backgroundColor: 'rgba(0, 114, 206, 0.14)',
               borderWidth: 3.5,
