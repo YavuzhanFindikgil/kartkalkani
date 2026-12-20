@@ -358,7 +358,7 @@
           </div>
         </div>
 
-        <!-- RIGHT COLUMN (7 cols): Exact Payment Action Plan + 6-Month Chart -->
+        <!-- RIGHT COLUMN (7 cols): Exact Payment Action Plan + 6-Month Schedule + Chart -->
         <div class="lg:col-span-7 space-y-6">
 
           <!-- Exact Payment Action Plan Card (Live Paywall + Dynamic Cloudflare Verification) -->
@@ -367,7 +367,7 @@
               <div>
                 <h3 class="text-base sm:text-lg font-extrabold text-[#002D72] flex items-center gap-2">
                   <i data-lucide="list-checks" class="w-5 h-5 text-[#0072CE]"></i>
-                  Ödeme Sırası ve Aksiyon Planı
+                  6 Aylık Ödeme Sırası ve Aksiyon Planı
                 </h3>
                 <p class="text-xs text-[#4A5E7A] mt-0.5">Önce tüm kartların asgari tutarı kapatılır; artan bütçe en yüksek faizli karta aktarılır.</p>
               </div>
@@ -377,10 +377,35 @@
               </button>
             </div>
 
-            <!-- Action Plan Content Wrapper -->
-            <div id="action-plan-wrapper" class="relative min-h-[450px]">
-              <div id="action-plan-content" class="space-y-3 transition-all duration-300">
-                <!-- Populated by JS -->
+            <!-- Action Plan + 6-Month Schedule Content Wrapper -->
+            <div id="action-plan-wrapper" class="relative min-h-[470px]">
+              <div id="action-plan-content" class="space-y-6 transition-all duration-300">
+                <!-- Month 1 Card-by-Card Plan -->
+                <div>
+                  <h4 class="text-xs font-bold uppercase tracking-wider text-[#0052A5] mb-2.5 flex items-center gap-1.5">
+                    <i data-lucide="zap" class="w-3.5 h-3.5"></i>
+                    1. Ay (Bu Ay) Kart Bazlı Ödeme Planı
+                  </h4>
+                  <div id="month1-plan-list" class="space-y-3">
+                    <!-- Populated by JS -->
+                  </div>
+                </div>
+
+                <!-- 6-Month Detailed Payment Schedule Table -->
+                <div id="six-month-schedule-section" class="pt-5 border-t border-[#E6EFFA] print-break-avoid">
+                  <div class="flex items-center justify-between gap-2 mb-3">
+                    <div>
+                      <h4 class="text-xs font-bold uppercase tracking-wider text-[#002D72] flex items-center gap-1.5">
+                        <i data-lucide="calendar-days" class="w-3.5 h-3.5 text-[#0072CE]"></i>
+                        6 Aylık Adım Adım Ödeme Takvimi
+                      </h4>
+                      <p class="text-[11px] text-[#4A5E7A] mt-0.5">Aynı aylık bütçeyle her ay hangi karta tam olarak ne kadar yatırmanız gerektiği</p>
+                    </div>
+                  </div>
+                  <div id="six-month-schedule-container" class="overflow-x-auto rounded-xl border border-[#D6E2F0]">
+                    <!-- Populated by JS -->
+                  </div>
+                </div>
               </div>
 
               <!-- Live Paywall Overlay -->
@@ -404,7 +429,7 @@
                     Bankalara fazladan <span id="paywall-savings-amount" class="text-emerald-300">0 TL</span> faiz ödemeyin
                   </h4>
                   <p class="text-xs text-blue-100 mt-2 leading-relaxed">
-                    Hangi karta bu ay tam olarak kaç TL yatırmanız gerektiğini gösteren 6 aylık ödeme planını açın.
+                    1. aydan 6. aya kadar her ay hangi karta tam olarak kaç TL yatırmanız gerektiğini gösteren ödeme planını açın.
                   </p>
 
                   <!-- Shopier Checkout Link -->
@@ -870,6 +895,55 @@
       return items;
     }
 
+    function computeSixMonthSchedule(cards, monthlyBudget, version = state.bracketVersion) {
+      let simCards = cards.map(c => ({ ...c }));
+      const schedule = [];
+
+      for (let m = 1; m <= 6; m++) {
+        const startTotal = simCards.reduce((s, c) => s + c.debt, 0);
+        if (startTotal <= 1) {
+          schedule.push({
+            month: m,
+            payments: simCards.map(c => ({ id: c.id, name: c.name, paid: 0, remaining: 0 })),
+            totalPaid: 0,
+            totalInterest: 0,
+            endTotalDebt: 0
+          });
+          continue;
+        }
+
+        const plan = computeOptimizedPlan(simCards, monthlyBudget, version);
+        const payments = [];
+        let totalPaid = 0;
+        let totalInterest = 0;
+
+        simCards = simCards.map((c, idx) => {
+          const p = plan[idx];
+          const paid = p ? p.allocated : 0;
+          const interestWithTax = p ? p.totalInterestAndTax : 0;
+          const nextDebtRaw = Math.max(0, c.debt - paid) + interestWithTax;
+          const nextDebt = nextDebtRaw <= 1 ? 0 : nextDebtRaw;
+
+          totalPaid += paid;
+          totalInterest += interestWithTax;
+          payments.push({ id: c.id, name: c.name, paid, remaining: nextDebt });
+
+          return { ...c, debt: nextDebt };
+        });
+
+        const endTotalDebt = simCards.reduce((s, c) => s + c.debt, 0);
+        schedule.push({
+          month: m,
+          payments,
+          totalPaid,
+          totalInterest,
+          endTotalDebt: endTotalDebt <= 1 ? 0 : endTotalDebt
+        });
+      }
+
+      return schedule;
+    }
+
     function simulateSixMonths(cards, monthlyBudget, strategy) {
       let simCards = cards.map(c => ({ ...c }));
       const balances = [simCards.reduce((s, c) => s + c.debt, 0)];
@@ -954,12 +1028,12 @@
       if (shouldLock) {
         content.classList.add('blur-md', 'select-none', 'pointer-events-none', 'opacity-60', 'no-print');
         overlay.classList.remove('hidden');
-        wrapper.classList.add('min-h-[450px]');
+        wrapper.classList.add('min-h-[470px]');
         printBtn.classList.add('hidden');
       } else {
         content.classList.remove('blur-md', 'select-none', 'pointer-events-none', 'opacity-60', 'no-print');
         overlay.classList.add('hidden');
-        wrapper.classList.remove('min-h-[450px]');
+        wrapper.classList.remove('min-h-[470px]');
         if (state.isUnlocked) {
           printBtn.classList.remove('hidden');
         } else {
@@ -1053,6 +1127,7 @@
       }
 
       const plan = computeOptimizedPlan(state.cards, state.budget, state.bracketVersion);
+      const schedule = computeSixMonthSchedule(state.cards, state.budget, state.bracketVersion);
       const simMin = simulateSixMonths(state.cards, state.budget, 'min');
       const simEqual = simulateSixMonths(state.cards, state.budget, 'equal');
       const simOpt = simulateSixMonths(state.cards, state.budget, 'optimized');
@@ -1071,6 +1146,7 @@
 
       renderCardsList();
       renderActionPlan(plan);
+      renderSixMonthSchedule(schedule);
       applyLockState();
       renderProjectionChart(simMin, simEqual, simOpt);
       lucide.createIcons();
@@ -1128,7 +1204,7 @@
     }
 
     function renderActionPlan(plan) {
-      const container = document.getElementById('action-plan-content');
+      const container = document.getElementById('month1-plan-list');
       if (plan.length === 0) {
         container.innerHTML = `<p class="text-sm text-[#4A5E7A] py-8 text-center">Ödeme planı oluşturmak için en az bir kart ekleyin.</p>`;
         return;
@@ -1190,6 +1266,62 @@
           </div>
         `;
       }).join('');
+    }
+
+    function renderSixMonthSchedule(schedule) {
+      const section = document.getElementById('six-month-schedule-section');
+      const container = document.getElementById('six-month-schedule-container');
+
+      if (state.cards.length === 0) {
+        section.classList.add('hidden');
+        return;
+      }
+      section.classList.remove('hidden');
+
+      const cardHeaders = state.cards.map(c =>
+        `<th class="py-2.5 px-3 font-bold text-[#002D72] whitespace-nowrap">${escapeHtml(c.name)}</th>`
+      ).join('');
+
+      const rowsHtml = schedule.map(row => {
+        const cardCells = row.payments.map(p => {
+          if (p.paid <= 1 && p.remaining <= 1) {
+            return `<td class="py-2.5 px-3 whitespace-nowrap"><span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-[#0E9F6E]">Kapandı</span></td>`;
+          }
+          return `
+            <td class="py-2.5 px-3 whitespace-nowrap">
+              <div class="font-bold text-[#0052A5]">${formatTL(p.paid)}</div>
+              <div class="text-[10px] text-[#4A5E7A]">Kalan: ${formatTL(p.remaining)}</div>
+            </td>
+          `;
+        }).join('');
+
+        return `
+          <tr class="hover:bg-[#F2F6FC]/80 transition-colors">
+            <td class="py-2.5 px-3 font-extrabold text-[#002D72] whitespace-nowrap bg-[#F2F6FC]/50">${row.month}. Ay</td>
+            ${cardCells}
+            <td class="py-2.5 px-3 font-semibold text-[#DC2626] whitespace-nowrap text-right">${formatTL(row.totalInterest)}</td>
+            <td class="py-2.5 px-3 font-extrabold ${row.endTotalDebt <= 1 ? 'text-[#0E9F6E]' : 'text-[#0D1B3E]'} whitespace-nowrap text-right">
+              ${row.endTotalDebt <= 1 ? '0 TL (Bitti)' : formatTL(row.endTotalDebt)}
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <table class="w-full text-left text-xs">
+          <thead>
+            <tr class="bg-[#E6EFFA]/70 border-b border-[#D6E2F0]">
+              <th class="py-2.5 px-3 font-bold text-[#002D72] whitespace-nowrap">Ay</th>
+              ${cardHeaders}
+              <th class="py-2.5 px-3 font-bold text-[#DC2626] whitespace-nowrap text-right">Faiz + Vergi</th>
+              <th class="py-2.5 px-3 font-bold text-[#002D72] whitespace-nowrap text-right">Toplam Kalan</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#E6EFFA] bg-white">
+            ${rowsHtml}
+          </tbody>
+        </table>
+      `;
     }
 
     function renderProjectionChart(simMin, simEqual, simOpt) {
