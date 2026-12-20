@@ -77,53 +77,6 @@
       transform: scale(1.1);
     }
 
-    /* Perfectly Aligned Custom Toggle Switch */
-    .sales-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      white-space: nowrap;
-      flex-shrink: 0;
-      padding: 6px 12px;
-      border-radius: 9999px;
-      background-color: rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      cursor: pointer;
-      user-select: none;
-      transition: background-color 0.2s ease, border-color 0.2s ease;
-    }
-    .sales-pill:hover {
-      background-color: rgba(255, 255, 255, 0.16);
-      border-color: rgba(255, 255, 255, 0.38);
-    }
-    .switch-track {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      width: 38px;
-      height: 20px;
-      border-radius: 9999px;
-      background-color: rgba(255, 255, 255, 0.25);
-      transition: background-color 0.2s ease;
-      flex-shrink: 0;
-    }
-    .switch-knob {
-      position: absolute;
-      left: 2px;
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      background-color: #FFFFFF;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
-      transition: transform 0.2s ease;
-    }
-    .sales-checkbox:checked + .switch-track {
-      background-color: #0072CE;
-    }
-    .sales-checkbox:checked + .switch-track .switch-knob {
-      transform: translateX(18px);
-    }
-
     /* Print Styling for Clean PDF Export */
     @media print {
       .no-print {
@@ -155,7 +108,6 @@
         <!-- Brand Logo & Privacy Trust Badge -->
         <div class="flex flex-wrap items-center gap-3">
           <div class="flex items-center gap-2.5">
-            <!-- KartKalkanı Logo inside clean white rounded square for high contrast on #002D72 -->
             <div class="w-10 h-10 rounded-xl bg-white p-1.5 flex items-center justify-center shadow-sm shrink-0">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" class="w-full h-full" aria-label="KartKalkanı Logosu">
                 <path d="M50 6 L14 21 V48 C14 71 29 86 50 94 Z" fill="#002D72"/>
@@ -182,7 +134,7 @@
           </span>
         </div>
 
-        <!-- Right Controls: TCMB Bracket Toggle & Satış Modu -->
+        <!-- Right Controls: TCMB Bracket Toggle & Access Status -->
         <div class="flex flex-wrap items-center gap-2.5">
           <!-- TCMB Bracket Version Toggle -->
           <div class="inline-flex items-center bg-[#001F52] p-1 rounded-full border border-white/15 text-xs">
@@ -197,14 +149,11 @@
             </button>
           </div>
 
-          <!-- Perfectly Aligned Satış Modu Toggle Pill -->
-          <label for="toggle-paywall" class="sales-pill">
-            <input type="checkbox" id="toggle-paywall" onchange="togglePaywallMode(this.checked)" class="sr-only sales-checkbox">
-            <span class="switch-track">
-              <span class="switch-knob"></span>
-            </span>
-            <span class="text-xs font-semibold text-white">Satış Modu</span>
-          </label>
+          <!-- Unlocked Badge (Visible only after valid access code) -->
+          <span id="unlocked-badge" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-[#0E9F6E]/25 text-emerald-200 border border-emerald-400/40 whitespace-nowrap">
+            <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-300"></i>
+            Tam Erişim Aktif
+          </span>
         </div>
       </div>
 
@@ -390,7 +339,7 @@
                 </div>
                 <div>
                   <label class="block text-[11px] font-semibold text-[#4A5E7A] mb-1">Güncel Dönem Borcu (TL)</label>
-                  <input type="number" id="input-card-debt" min="0" step="1000" required placeholder="65000"
+                  <input type="number" id="input-card-debt" min="0" step="1" required placeholder="65000"
                     class="w-full px-3 py-2 text-sm bg-white border border-[#D6E2F0] rounded-lg focus:ring-2 focus:ring-[#0072CE] outline-none text-[#0D1B3E]" />
                 </div>
               </div>
@@ -412,7 +361,7 @@
         <!-- RIGHT COLUMN (7 cols): Exact Payment Action Plan + 6-Month Chart -->
         <div class="lg:col-span-7 space-y-6">
 
-          <!-- Exact Payment Action Plan Card (With Paywall Preview Support) -->
+          <!-- Exact Payment Action Plan Card (Live Paywall + SHA-256 Access Code Unlock) -->
           <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-[#D6E2F0] relative overflow-hidden">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
               <div>
@@ -422,22 +371,22 @@
                 </h3>
                 <p class="text-xs text-[#4A5E7A] mt-0.5">Önce tüm kartların asgari tutarı kapatılır; artan bütçe en yüksek faizli karta aktarılır.</p>
               </div>
-              <button onclick="window.print()" class="no-print inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#E6EFFA] hover:bg-[#D6E2F0] text-[#002D72] text-xs font-bold transition-colors">
+              <button id="btn-print-plan" onclick="window.print()" class="hidden no-print inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#E6EFFA] hover:bg-[#D6E2F0] text-[#002D72] text-xs font-bold transition-colors">
                 <i data-lucide="printer" class="w-3.5 h-3.5"></i>
                 PDF / Yazdır
               </button>
             </div>
 
-            <!-- Action Plan Content Wrapper (Blurred when Satış Modu is ON) -->
-            <div id="action-plan-wrapper" class="relative min-h-[260px]">
+            <!-- Action Plan Content Wrapper -->
+            <div id="action-plan-wrapper" class="relative min-h-[410px]">
               <div id="action-plan-content" class="space-y-3 transition-all duration-300">
                 <!-- Populated by JS -->
               </div>
 
-              <!-- Paywall Overlay (Shown only when Satış Modu is ON) -->
-              <div id="paywall-overlay" class="hidden absolute inset-0 z-20 flex items-center justify-center p-4 bg-[#F2F6FC]/60 backdrop-blur-[2px] rounded-xl">
+              <!-- Live Paywall Overlay -->
+              <div id="paywall-overlay" class="absolute inset-0 z-20 flex items-center justify-center p-4 bg-[#F2F6FC]/70 backdrop-blur-[3px] rounded-xl no-print">
                 <div class="bg-[#002D72] text-white p-6 rounded-2xl shadow-2xl border border-[#0052A5] max-w-md w-full text-center">
-                  <div class="w-14 h-14 rounded-2xl bg-white p-2 flex items-center justify-center mx-auto mb-3 shadow-md">
+                  <div class="w-12 h-12 rounded-2xl bg-white p-1.5 flex items-center justify-center mx-auto mb-3 shadow-md">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" class="w-full h-full" aria-hidden="true">
                       <path d="M50 6 L14 21 V48 C14 71 29 86 50 94 Z" fill="#002D72"/>
                       <path d="M50 6 L86 21 V48 C86 71 71 86 50 94 Z" fill="#0072CE"/>
@@ -457,12 +406,32 @@
                   <p class="text-xs text-blue-100 mt-2 leading-relaxed">
                     Hangi karta bu ay tam olarak kaç TL yatırmanız gerektiğini gösteren 6 aylık ödeme planını açın.
                   </p>
-                  <button onclick="simulateUnlock()" class="mt-5 w-full py-3 px-4 rounded-xl bg-[#0072CE] hover:bg-[#0052A5] text-white font-extrabold text-sm transition-colors shadow-lg">
-                    Planı Aç
-                  </button>
-                  <p class="text-[11px] text-blue-200 font-medium mt-3">
-                    Tek Seferlik Ödeme — 1.000 TL (Abonelik Yok)
+
+                  <!-- Shopier Checkout Link -->
+                  <a href="https://shopier.com/54477506" target="_blank" rel="noopener noreferrer"
+                    class="mt-4 w-full py-3 px-4 rounded-xl bg-[#0072CE] hover:bg-[#0052A5] text-white font-extrabold text-sm transition-colors shadow-lg inline-flex items-center justify-center gap-2">
+                    <i data-lucide="shield-check" class="w-4 h-4"></i>
+                    Planı Aç — 1.000 TL (Shopier)
+                  </a>
+                  <p class="text-[11px] text-blue-200 font-medium mt-2">
+                    Tek Seferlik Ödeme • Abonelik Yok • Ömür Boyu Erişim
                   </p>
+
+                  <!-- Access Code Unlock Form -->
+                  <div class="mt-4 pt-4 border-t border-white/15">
+                    <p class="text-[11px] font-semibold text-blue-100 mb-2">Erişim Kodum Var</p>
+                    <form onsubmit="handleUnlockSubmit(event)" class="flex gap-2">
+                      <input type="text" id="access-code-input" placeholder="Erişim kodunuzu girin" autocomplete="off"
+                        class="flex-1 px-3 py-2 text-xs font-bold uppercase tracking-wider text-[#0D1B3E] bg-white rounded-xl outline-none focus:ring-2 focus:ring-[#0072CE]" />
+                      <button type="submit"
+                        class="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-bold transition-colors whitespace-nowrap">
+                        Kilidi Aç
+                      </button>
+                    </form>
+                    <p id="unlock-error" class="hidden text-[11px] font-semibold text-red-300 mt-2">
+                      Geçersiz erişim kodu. Lütfen sipariş onay mesajınızdaki kodu kontrol edin.
+                    </p>
+                  </div>
                 </div>
               </div>
             </div>
@@ -512,7 +481,7 @@
           <div class="space-y-3.5">
             <div>
               <label class="block text-xs font-bold text-[#0D1B3E] mb-1">Ürün Fiyatı (TL)</label>
-              <input type="number" id="ppf-price" value="60000" min="100" step="1000" oninput="calculatePPF()"
+              <input type="number" id="ppf-price" value="60000" min="1000" step="1000" oninput="calculatePPF()"
                 class="w-full px-3.5 py-2.5 text-base font-bold bg-[#F2F6FC] border border-[#D6E2F0] rounded-xl focus:ring-2 focus:ring-[#0072CE] outline-none text-[#0D1B3E]" />
             </div>
 
@@ -715,9 +684,13 @@
   <!-- ======================================================================= -->
   <script>
     // -------------------------------------------------------------------------
-    // 1. CONSTANTS & TURKISH BANKING RULES
+    // 1. CONSTANTS, ACCESS HASHES & TURKISH BANKING RULES
     // -------------------------------------------------------------------------
     const STORAGE_KEY = 'kartkalkani_cards_v2';
+    const UNLOCK_STORAGE_KEY = 'kartkalkani_unlocked_v1';
+    const VALID_ACCESS_HASHES = [
+      '6327f304ce09ee1f9ff29c52ac9739d50bdae5892aa233adbc98b3cc4cada5a6'
+    ];
     const TAX_MULTIPLIER = 1.30; // %15 KKDF + %15 BSMV = 1.30x on interest
 
     const TCMB_BRACKETS = {
@@ -758,7 +731,7 @@
       cards: [],
       budget: 130000,
       bracketVersion: 'dec2026',
-      paywallMode: false,
+      isUnlocked: false,
       activeTab: 'optimizer'
     };
 
@@ -957,7 +930,89 @@
     }
 
     // -------------------------------------------------------------------------
-    // 5. RENDERING FUNCTIONS
+    // 5. PAYWALL & SHA-256 ACCESS CODE UNLOCK
+    // -------------------------------------------------------------------------
+    function loadUnlockState() {
+      try {
+        state.isUnlocked = localStorage.getItem(UNLOCK_STORAGE_KEY) === 'true';
+      } catch (e) {
+        state.isUnlocked = false;
+      }
+    }
+
+    function applyLockState() {
+      const content = document.getElementById('action-plan-content');
+      const overlay = document.getElementById('paywall-overlay');
+      const wrapper = document.getElementById('action-plan-wrapper');
+      const printBtn = document.getElementById('btn-print-plan');
+      const unlockedBadge = document.getElementById('unlocked-badge');
+
+      const shouldLock = !state.isUnlocked && state.cards.length > 0;
+
+      if (shouldLock) {
+        content.classList.add('blur-md', 'select-none', 'pointer-events-none', 'opacity-60', 'no-print');
+        overlay.classList.remove('hidden');
+        wrapper.classList.add('min-h-[410px]');
+        printBtn.classList.add('hidden');
+      } else {
+        content.classList.remove('blur-md', 'select-none', 'pointer-events-none', 'opacity-60', 'no-print');
+        overlay.classList.add('hidden');
+        wrapper.classList.remove('min-h-[410px]');
+        if (state.isUnlocked) {
+          printBtn.classList.remove('hidden');
+        } else {
+          printBtn.classList.add('hidden');
+        }
+      }
+
+      if (state.isUnlocked) {
+        unlockedBadge.classList.remove('hidden');
+      } else {
+        unlockedBadge.classList.add('hidden');
+      }
+    }
+
+    async function sha256Hex(text) {
+      const data = new TextEncoder().encode(text);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+      return Array.from(new Uint8Array(hashBuffer))
+        .map(b => b.toString(16).padStart(2, '0'))
+        .join('');
+    }
+
+    async function handleUnlockSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('access-code-input');
+      const err = document.getElementById('unlock-error');
+      const code = (input.value || '').trim().toUpperCase();
+
+      if (!code) {
+        err.classList.remove('hidden');
+        return;
+      }
+
+      try {
+        const hashHex = await sha256Hex(code);
+        if (VALID_ACCESS_HASHES.includes(hashHex)) {
+          state.isUnlocked = true;
+          try {
+            localStorage.setItem(UNLOCK_STORAGE_KEY, 'true');
+          } catch (ex) {}
+          err.classList.add('hidden');
+          input.value = '';
+          applyLockState();
+          lucide.createIcons();
+          showToast('Erişim kodunuz doğrulandı! 6 aylık planınız kalıcı olarak açıldı.');
+        } else {
+          err.classList.remove('hidden');
+        }
+      } catch (ex) {
+        err.classList.remove('hidden');
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. RENDERING FUNCTIONS
     // -------------------------------------------------------------------------
     function renderAll() {
       const totalDebt = state.cards.reduce((s, c) => s + c.debt, 0);
@@ -1002,6 +1057,7 @@
 
       renderCardsList();
       renderActionPlan(plan);
+      applyLockState();
       renderProjectionChart(simMin, simEqual, simOpt);
       lucide.createIcons();
     }
@@ -1041,7 +1097,6 @@
               </div>
             </div>
 
-            <!-- Utilization bar -->
             <div class="w-full h-1.5 bg-[#E6EFFA] rounded-full mt-2.5 overflow-hidden">
               <div class="h-full rounded-full ${utilPct > 80 ? 'bg-[#DC2626]' : utilPct > 50 ? 'bg-[#D97706]' : 'bg-[#0072CE]'}" style="width: ${utilPct}%"></div>
             </div>
@@ -1061,7 +1116,7 @@
     function renderActionPlan(plan) {
       const container = document.getElementById('action-plan-content');
       if (plan.length === 0) {
-        container.innerHTML = `<p class="text-sm text-[#4A5E7A] py-4 text-center">Ödeme planı oluşturmak için en az bir kart ekleyin.</p>`;
+        container.innerHTML = `<p class="text-sm text-[#4A5E7A] py-8 text-center">Ödeme planı oluşturmak için en az bir kart ekleyin.</p>`;
         return;
       }
 
@@ -1218,7 +1273,7 @@
     }
 
     // -------------------------------------------------------------------------
-    // 6. MODULE 2: PEŞİN vs TAKSİT + PPF ARBITRAGE CALCULATOR
+    // 7. MODULE 2: PEŞİN vs TAKSİT + PPF ARBITRAGE CALCULATOR
     // -------------------------------------------------------------------------
     function calculatePPF() {
       const price = Math.max(0, parseFloat(document.getElementById('ppf-price').value) || 0);
@@ -1274,7 +1329,7 @@
     }
 
     // -------------------------------------------------------------------------
-    // 7. USER INTERACTIONS & STORAGE
+    // 8. USER INTERACTIONS & STORAGE
     // -------------------------------------------------------------------------
     function saveCards() {
       try {
@@ -1413,27 +1468,6 @@
       showToast(`TCMB ${TCMB_BRACKETS[version].label} faiz dilimleri uygulandı.`, 'info');
     }
 
-    function togglePaywallMode(enabled) {
-      state.paywallMode = enabled;
-      const content = document.getElementById('action-plan-content');
-      const overlay = document.getElementById('paywall-overlay');
-
-      if (enabled) {
-        content.classList.add('blur-md', 'select-none', 'pointer-events-none', 'opacity-60');
-        overlay.classList.remove('hidden');
-      } else {
-        content.classList.remove('blur-md', 'select-none', 'pointer-events-none', 'opacity-60');
-        overlay.classList.add('hidden');
-      }
-      lucide.createIcons();
-    }
-
-    function simulateUnlock() {
-      document.getElementById('toggle-paywall').checked = false;
-      togglePaywallMode(false);
-      showToast('Önizleme: Ödeme tamamlandı, 6 aylık planınız açıldı.');
-    }
-
     function switchTab(tabName) {
       state.activeTab = tabName;
       ['optimizer', 'ppf', 'guide'].forEach(t => {
@@ -1460,9 +1494,10 @@
     }
 
     // -------------------------------------------------------------------------
-    // 8. INITIALIZATION
+    // 9. INITIALIZATION
     // -------------------------------------------------------------------------
     window.addEventListener('DOMContentLoaded', () => {
+      loadUnlockState();
       loadCards();
       renderAll();
       calculatePPF();
