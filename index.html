@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>KartKalkanı — Kredi Kartı Borç & Taksit Planlayıcı</title>
 
+  <!-- Inline SVG Favicon (KartKalkanı Logo) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 6 L14 21 V48 C14 71 29 86 50 94 Z' fill='%23002D72'/%3E%3Cpath d='M50 6 L86 21 V48 C86 71 71 86 50 94 Z' fill='%230072CE'/%3E%3Cpath d='M50 15 L22 27 V48 C22 66 34 78 50 85 C66 78 78 66 78 48 V27 Z' fill='%23FFFFFF'/%3E%3Crect x='30' y='34' width='40' height='27' rx='4.5' fill='%23002D72'/%3E%3Crect x='30' y='40' width='40' height='2' fill='%23FFFFFF'/%3E%3Crect x='30' y='42' width='40' height='4.5' fill='%230072CE'/%3E%3Crect x='30' y='46.5' width='40' height='2' fill='%23FFFFFF'/%3E%3Crect x='34' y='51.5' width='9' height='6' rx='1.8' fill='%23FFFFFF'/%3E%3Cline x1='38.5' y1='51.5' x2='38.5' y2='57.5' stroke='%23002D72' stroke-width='1.2'/%3E%3Cline x1='34' y1='54.5' x2='43' y2='54.5' stroke='%23002D72' stroke-width='1.2'/%3E%3C/svg%3E" />
+
   <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -149,11 +152,23 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <!-- Top Row: Brand Left, Controls Right -->
       <div class="flex flex-wrap items-center justify-between gap-3 py-3.5">
-        <!-- Brand & Privacy Trust Badge -->
+        <!-- Brand Logo & Privacy Trust Badge -->
         <div class="flex flex-wrap items-center gap-3">
           <div class="flex items-center gap-2.5">
-            <div class="w-9 h-9 rounded-xl bg-[#0072CE]/25 border border-[#0072CE]/60 flex items-center justify-center text-white shadow-inner">
-              <i data-lucide="shield-check" class="w-5 h-5"></i>
+            <!-- KartKalkanı Logo inside clean white rounded square for high contrast on #002D72 -->
+            <div class="w-10 h-10 rounded-xl bg-white p-1.5 flex items-center justify-center shadow-sm shrink-0">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" class="w-full h-full" aria-label="KartKalkanı Logosu">
+                <path d="M50 6 L14 21 V48 C14 71 29 86 50 94 Z" fill="#002D72"/>
+                <path d="M50 6 L86 21 V48 C86 71 71 86 50 94 Z" fill="#0072CE"/>
+                <path d="M50 15 L22 27 V48 C22 66 34 78 50 85 C66 78 78 66 78 48 V27 Z" fill="#FFFFFF"/>
+                <rect x="30" y="34" width="40" height="27" rx="4.5" fill="#002D72"/>
+                <rect x="30" y="40" width="40" height="2" fill="#FFFFFF"/>
+                <rect x="30" y="42" width="40" height="4.5" fill="#0072CE"/>
+                <rect x="30" y="46.5" width="40" height="2" fill="#FFFFFF"/>
+                <rect x="34" y="51.5" width="9" height="6" rx="1.8" fill="#FFFFFF"/>
+                <line x1="38.5" y1="51.5" x2="38.5" y2="57.5" stroke="#002D72" stroke-width="1.2"/>
+                <line x1="34" y1="54.5" x2="43" y2="54.5" stroke="#002D72" stroke-width="1.2"/>
+              </svg>
             </div>
             <div>
               <h1 class="text-lg font-extrabold tracking-tight leading-none text-white">KartKalkanı</h1>
@@ -294,7 +309,7 @@
 
             <div class="flex items-center gap-3 mb-3">
               <div class="relative flex-1">
-                <input type="number" id="budget-input" min="0" step="1000" value="110000"
+                <input type="number" id="budget-input" min="0" step="1" value="110000"
                   oninput="handleBudgetChange(this.value)"
                   class="w-full pl-4 pr-12 py-2.5 text-lg font-extrabold text-[#0D1B3E] bg-[#F2F6FC] border border-[#D6E2F0] rounded-xl focus:ring-2 focus:ring-[#0072CE] focus:border-[#0072CE] outline-none" />
                 <span class="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-bold text-[#4A5E7A]">TL</span>
@@ -305,7 +320,7 @@
               </button>
             </div>
 
-            <input type="range" id="budget-slider" min="0" max="300000" step="1000" value="110000"
+            <input type="range" id="budget-slider" min="0" max="300000" step="1" value="110000"
               oninput="handleBudgetChange(this.value)" class="w-full" />
 
             <div class="flex justify-between text-[11px] font-medium text-[#4A5E7A] mt-1.5">
@@ -370,7 +385,7 @@
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label class="block text-[11px] font-semibold text-[#4A5E7A] mb-1">Kart Limiti (TL)</label>
-                  <input type="number" id="input-card-limit" min="1000" step="1000" required placeholder="150000"
+                  <input type="number" id="input-card-limit" min="1000" step="1" required placeholder="150000"
                     class="w-full px-3 py-2 text-sm bg-white border border-[#D6E2F0] rounded-lg focus:ring-2 focus:ring-[#0072CE] outline-none text-[#0D1B3E]" />
                 </div>
                 <div>
@@ -422,8 +437,19 @@
               <!-- Paywall Overlay (Shown only when Satış Modu is ON) -->
               <div id="paywall-overlay" class="hidden absolute inset-0 z-20 flex items-center justify-center p-4 bg-[#F2F6FC]/60 backdrop-blur-[2px] rounded-xl">
                 <div class="bg-[#002D72] text-white p-6 rounded-2xl shadow-2xl border border-[#0052A5] max-w-md w-full text-center">
-                  <div class="w-12 h-12 rounded-2xl bg-[#0072CE]/25 border border-[#0072CE]/60 text-white flex items-center justify-center mx-auto mb-3">
-                    <i data-lucide="lock" class="w-6 h-6"></i>
+                  <div class="w-14 h-14 rounded-2xl bg-white p-2 flex items-center justify-center mx-auto mb-3 shadow-md">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" class="w-full h-full" aria-hidden="true">
+                      <path d="M50 6 L14 21 V48 C14 71 29 86 50 94 Z" fill="#002D72"/>
+                      <path d="M50 6 L86 21 V48 C86 71 71 86 50 94 Z" fill="#0072CE"/>
+                      <path d="M50 15 L22 27 V48 C22 66 34 78 50 85 C66 78 78 66 78 48 V27 Z" fill="#FFFFFF"/>
+                      <rect x="30" y="34" width="40" height="27" rx="4.5" fill="#002D72"/>
+                      <rect x="30" y="40" width="40" height="2" fill="#FFFFFF"/>
+                      <rect x="30" y="42" width="40" height="4.5" fill="#0072CE"/>
+                      <rect x="30" y="46.5" width="40" height="2" fill="#FFFFFF"/>
+                      <rect x="34" y="51.5" width="9" height="6" rx="1.8" fill="#FFFFFF"/>
+                      <line x1="38.5" y1="51.5" x2="38.5" y2="57.5" stroke="#002D72" stroke-width="1.2"/>
+                      <line x1="34" y1="54.5" x2="43" y2="54.5" stroke="#002D72" stroke-width="1.2"/>
+                    </svg>
                   </div>
                   <h4 class="text-lg font-extrabold leading-snug text-white">
                     Bankalara fazladan <span id="paywall-savings-amount" class="text-emerald-300">0 TL</span> faiz ödemeyin
@@ -486,7 +512,7 @@
           <div class="space-y-3.5">
             <div>
               <label class="block text-xs font-bold text-[#0D1B3E] mb-1">Ürün Fiyatı (TL)</label>
-              <input type="number" id="ppf-price" value="60000" min="100" step="1000" oninput="calculatePPF()"
+              <input type="number" id="ppf-price" value="60000" min="100" step="1" oninput="calculatePPF()"
                 class="w-full px-3.5 py-2.5 text-base font-bold bg-[#F2F6FC] border border-[#D6E2F0] rounded-xl focus:ring-2 focus:ring-[#0072CE] outline-none text-[#0D1B3E]" />
             </div>
 
@@ -518,7 +544,7 @@
               </div>
               <div>
                 <label class="block text-xs font-bold text-[#0D1B3E] mb-1">Aylık Net PPF Getirisi (%)</label>
-                <input type="number" id="ppf-yield" value="3.1" min="0" max="15" step="0.5" oninput="calculatePPF()"
+                <input type="number" id="ppf-yield" value="3.1" min="0" max="15" step="0.1" oninput="calculatePPF()"
                   class="w-full px-3.5 py-2.5 text-sm font-bold bg-[#E6EFFA] border border-[#0072CE]/40 text-[#002D72] rounded-xl focus:ring-2 focus:ring-[#0072CE] outline-none" />
               </div>
             </div>
@@ -625,7 +651,7 @@
               <strong class="text-[#0E9F6E]">%20</strong>
             </li>
             <li class="flex justify-between p-2.5 rounded-lg bg-[#F2F6FC]">
-              <span class="font-medium text-[#0D1B3E]">Limit &gt; 50.000 TL</span>
+              <span class="font-medium text-[#0D1B3E]">Limit > 50.000 TL</span>
               <strong class="text-[#D97706]">%40</strong>
             </li>
           </ul>
@@ -645,7 +671,7 @@
           </p>
           <div class="mt-4 space-y-2 text-[11px]">
             <div class="p-2.5 rounded-lg bg-[#F2F6FC] flex justify-between">
-              <span>&lt; 30 bin TL (Oca'27: 40 bin)</span>
+              <span>< 30 bin TL (Oca'27: 40 bin)</span>
               <strong class="text-[#002D72]">Akdi %3,08</strong>
             </div>
             <div class="p-2.5 rounded-lg bg-[#F2F6FC] flex justify-between">
@@ -653,7 +679,7 @@
               <strong class="text-[#0052A5]">Akdi %3,58</strong>
             </div>
             <div class="p-2.5 rounded-lg bg-[#F2F6FC] flex justify-between">
-              <span>&gt; 180 bin TL (Oca'27: 200 bin)</span>
+              <span>> 180 bin TL (Oca'27: 200 bin)</span>
               <strong class="text-[#DC2626]">Akdi %4,08</strong>
             </div>
           </div>
@@ -665,7 +691,21 @@
   <!-- Footer -->
   <footer class="bg-white border-t border-[#D6E2F0] py-5 mt-8 no-print">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#4A5E7A]">
-      <p><strong class="text-[#002D72]">KartKalkanı</strong> — Tüm hesaplamalar cihazınızda (tarayıcıda) yapılır. Verileriniz hiçbir sunucuya gönderilmez.</p>
+      <div class="flex items-center gap-2">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" class="w-5 h-5 shrink-0" aria-hidden="true">
+          <path d="M50 6 L14 21 V48 C14 71 29 86 50 94 Z" fill="#002D72"/>
+          <path d="M50 6 L86 21 V48 C86 71 71 86 50 94 Z" fill="#0072CE"/>
+          <path d="M50 15 L22 27 V48 C22 66 34 78 50 85 C66 78 78 66 78 48 V27 Z" fill="#FFFFFF"/>
+          <rect x="30" y="34" width="40" height="27" rx="4.5" fill="#002D72"/>
+          <rect x="30" y="40" width="40" height="2" fill="#FFFFFF"/>
+          <rect x="30" y="42" width="40" height="4.5" fill="#0072CE"/>
+          <rect x="30" y="46.5" width="40" height="2" fill="#FFFFFF"/>
+          <rect x="34" y="51.5" width="9" height="6" rx="1.8" fill="#FFFFFF"/>
+          <line x1="38.5" y1="51.5" x2="38.5" y2="57.5" stroke="#002D72" stroke-width="1.2"/>
+          <line x1="34" y1="54.5" x2="43" y2="54.5" stroke="#002D72" stroke-width="1.2"/>
+        </svg>
+        <p><strong class="text-[#002D72]">KartKalkanı</strong> — Tüm hesaplamalar cihazınızda (tarayıcıda) yapılır. Verileriniz hiçbir sunucuya gönderilmez.</p>
+      </div>
       <p>Bilgilendirme amaçlıdır; kesin tutarlar için bankanızın ekstre verilerini esas alınız.</p>
     </div>
   </footer>
@@ -1413,10 +1453,10 @@
 
     function escapeHtml(str) {
       return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+        .replace(/&/g, '&')
+        .replace(/</g, '<')
+        .replace(/>/g, '>')
+        .replace(/"/g, '"');
     }
 
     // -------------------------------------------------------------------------
