@@ -149,7 +149,7 @@
             </button>
           </div>
 
-          <!-- Unlocked Badge (Visible only after valid access code) -->
+          <!-- Unlocked Badge (Visible only after valid verification) -->
           <span id="unlocked-badge" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-[#0E9F6E]/25 text-emerald-200 border border-emerald-400/40 whitespace-nowrap">
             <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-300"></i>
             Tam Erişim Aktif
@@ -258,7 +258,7 @@
 
             <div class="flex items-center gap-3 mb-3">
               <div class="relative flex-1">
-                <input type="number" id="budget-input" min="0" step="1000" value="110000"
+                <input type="number" id="budget-input" min="0" step="1000" value="130000"
                   oninput="handleBudgetChange(this.value)"
                   class="w-full pl-4 pr-12 py-2.5 text-lg font-extrabold text-[#0D1B3E] bg-[#F2F6FC] border border-[#D6E2F0] rounded-xl focus:ring-2 focus:ring-[#0072CE] focus:border-[#0072CE] outline-none" />
                 <span class="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-bold text-[#4A5E7A]">TL</span>
@@ -269,7 +269,7 @@
               </button>
             </div>
 
-            <input type="range" id="budget-slider" min="0" max="300000" step="1000" value="110000"
+            <input type="range" id="budget-slider" min="0" max="300000" step="1000" value="130000"
               oninput="handleBudgetChange(this.value)" class="w-full" />
 
             <div class="flex justify-between text-[11px] font-medium text-[#4A5E7A] mt-1.5">
@@ -361,7 +361,7 @@
         <!-- RIGHT COLUMN (7 cols): Exact Payment Action Plan + 6-Month Chart -->
         <div class="lg:col-span-7 space-y-6">
 
-          <!-- Exact Payment Action Plan Card (Live Paywall + SHA-256 Access Code Unlock) -->
+          <!-- Exact Payment Action Plan Card (Live Paywall + Dynamic Cloudflare Verification) -->
           <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-[#D6E2F0] relative overflow-hidden">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
               <div>
@@ -378,7 +378,7 @@
             </div>
 
             <!-- Action Plan Content Wrapper -->
-            <div id="action-plan-wrapper" class="relative min-h-[410px]">
+            <div id="action-plan-wrapper" class="relative min-h-[450px]">
               <div id="action-plan-content" class="space-y-3 transition-all duration-300">
                 <!-- Populated by JS -->
               </div>
@@ -417,19 +417,23 @@
                     Tek Seferlik Ödeme • Abonelik Yok • Ömür Boyu Erişim
                   </p>
 
-                  <!-- Access Code Unlock Form -->
+                  <!-- Dynamic Email + Order ID Unlock Form -->
                   <div class="mt-4 pt-4 border-t border-white/15">
-                    <p class="text-[11px] font-semibold text-blue-100 mb-2">Erişim Kodum Var</p>
-                    <form onsubmit="handleUnlockSubmit(event)" class="flex gap-2">
-                      <input type="text" id="access-code-input" placeholder="Erişim kodunuzu girin" autocomplete="off"
-                        class="flex-1 px-3 py-2 text-xs font-bold uppercase tracking-wider text-[#0D1B3E] bg-white rounded-xl outline-none focus:ring-2 focus:ring-[#0072CE]" />
-                      <button type="submit"
-                        class="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-bold transition-colors whitespace-nowrap">
-                        Kilidi Aç
-                      </button>
+                    <p class="text-[11px] font-semibold text-blue-100 mb-2">Satın Aldım — Erişimimi Aç</p>
+                    <form onsubmit="handleUnlockSubmit(event)" class="space-y-2">
+                      <input type="email" id="unlock-email-input" required placeholder="Shopier e-posta adresiniz" autocomplete="email"
+                        class="w-full px-3 py-2 text-xs font-semibold text-[#0D1B3E] bg-white rounded-xl outline-none focus:ring-2 focus:ring-[#0072CE]" />
+                      <div class="flex gap-2">
+                        <input type="text" id="unlock-order-input" required placeholder="Sipariş No (Örn: 123456789)" autocomplete="off"
+                          class="flex-1 px-3 py-2 text-xs font-bold text-[#0D1B3E] bg-white rounded-xl outline-none focus:ring-2 focus:ring-[#0072CE]" />
+                        <button type="submit" id="unlock-submit-btn"
+                          class="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-bold transition-colors whitespace-nowrap">
+                          Kilidi Aç
+                        </button>
+                      </div>
                     </form>
                     <p id="unlock-error" class="hidden text-[11px] font-semibold text-red-300 mt-2">
-                      Geçersiz erişim kodu. Lütfen sipariş onay mesajınızdaki kodu kontrol edin.
+                      E-posta veya sipariş numarası eşleşmedi. Lütfen Shopier sipariş onayındaki bilgileri kontrol edin.
                     </p>
                   </div>
                 </div>
@@ -673,24 +677,22 @@
           <line x1="38.5" y1="51.5" x2="38.5" y2="57.5" stroke="#002D72" stroke-width="1.2"/>
           <line x1="34" y1="54.5" x2="43" y2="54.5" stroke="#002D72" stroke-width="1.2"/>
         </svg>
-        <p><strong class="text-[#002D72]">KartKalkanı</strong> — Tüm hesaplamalar cihazınızda (tarayıcıda) yapılır. Verileriniz hiçbir sunucuya gönderilmez.</p>
+        <p><strong class="text-[#002D72]">KartKalkanı</strong> — Tüm hesaplamalar cihazınızda (tarayıcıda) yapılır. Kart verileriniz hiçbir sunucuya gönderilmez.</p>
       </div>
       <p>Bilgilendirme amaçlıdır; kesin tutarlar için bankanızın ekstre verilerini esas alınız.</p>
     </div>
   </footer>
 
   <!-- ======================================================================= -->
-  <!-- APPLICATION LOGIC (100% Client-Side)                                    -->
+  <!-- APPLICATION LOGIC                                                       -->
   <!-- ======================================================================= -->
   <script>
     // -------------------------------------------------------------------------
-    // 1. CONSTANTS, ACCESS HASHES & TURKISH BANKING RULES
+    // 1. CONSTANTS, API ENDPOINT & TURKISH BANKING RULES
     // -------------------------------------------------------------------------
     const STORAGE_KEY = 'kartkalkani_cards_v2';
     const UNLOCK_STORAGE_KEY = 'kartkalkani_unlocked_v1';
-    const VALID_ACCESS_HASHES = [
-      '6327f304ce09ee1f9ff29c52ac9739d50bdae5892aa233adbc98b3cc4cada5a6'
-    ];
+    const VERIFY_API_URL = 'https://kartkalkani-api.yavuzhanfindikgil.workers.dev/verify';
     const TAX_MULTIPLIER = 1.30; // %15 KKDF + %15 BSMV = 1.30x on interest
 
     const TCMB_BRACKETS = {
@@ -930,7 +932,7 @@
     }
 
     // -------------------------------------------------------------------------
-    // 5. PAYWALL & SHA-256 ACCESS CODE UNLOCK
+    // 5. PAYWALL & DYNAMIC CLOUDFLARE WORKER VERIFICATION
     // -------------------------------------------------------------------------
     function loadUnlockState() {
       try {
@@ -952,12 +954,12 @@
       if (shouldLock) {
         content.classList.add('blur-md', 'select-none', 'pointer-events-none', 'opacity-60', 'no-print');
         overlay.classList.remove('hidden');
-        wrapper.classList.add('min-h-[410px]');
+        wrapper.classList.add('min-h-[450px]');
         printBtn.classList.add('hidden');
       } else {
         content.classList.remove('blur-md', 'select-none', 'pointer-events-none', 'opacity-60', 'no-print');
         overlay.classList.add('hidden');
-        wrapper.classList.remove('min-h-[410px]');
+        wrapper.classList.remove('min-h-[450px]');
         if (state.isUnlocked) {
           printBtn.classList.remove('hidden');
         } else {
@@ -972,42 +974,54 @@
       }
     }
 
-    async function sha256Hex(text) {
-      const data = new TextEncoder().encode(text);
-      const hashBuffer = await crypto.subtle.digest('SHA-256', data);
-      return Array.from(new Uint8Array(hashBuffer))
-        .map(b => b.toString(16).padStart(2, '0'))
-        .join('');
-    }
-
     async function handleUnlockSubmit(e) {
       e.preventDefault();
-      const input = document.getElementById('access-code-input');
+      const emailInput = document.getElementById('unlock-email-input');
+      const orderInput = document.getElementById('unlock-order-input');
+      const btn = document.getElementById('unlock-submit-btn');
       const err = document.getElementById('unlock-error');
-      const code = (input.value || '').trim().toUpperCase();
 
-      if (!code) {
+      const email = (emailInput.value || '').trim().toLowerCase();
+      const orderId = (orderInput.value || '').trim().replace(/^#/, '');
+
+      if (!email || !orderId) {
+        err.textContent = 'Lütfen e-posta adresinizi ve sipariş numaranızı girin.';
         err.classList.remove('hidden');
         return;
       }
 
+      btn.disabled = true;
+      btn.textContent = 'Kontrol...';
+      err.classList.add('hidden');
+
       try {
-        const hashHex = await sha256Hex(code);
-        if (VALID_ACCESS_HASHES.includes(hashHex)) {
+        const res = await fetch(VERIFY_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, orderId })
+        });
+        const data = await res.json();
+
+        if (data && data.valid) {
           state.isUnlocked = true;
           try {
             localStorage.setItem(UNLOCK_STORAGE_KEY, 'true');
           } catch (ex) {}
-          err.classList.add('hidden');
-          input.value = '';
+          emailInput.value = '';
+          orderInput.value = '';
           applyLockState();
           lucide.createIcons();
-          showToast('Erişim kodunuz doğrulandı! 6 aylık planınız kalıcı olarak açıldı.');
+          showToast('Siparişiniz doğrulandı! 6 aylık planınız açıldı.');
         } else {
+          err.textContent = 'E-posta veya sipariş numarası eşleşmedi. Lütfen Shopier sipariş onayındaki bilgileri kontrol edin.';
           err.classList.remove('hidden');
         }
       } catch (ex) {
+        err.textContent = 'Bağlantı hatası oluştu. Lütfen tekrar deneyin.';
         err.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Kilidi Aç';
       }
     }
 
