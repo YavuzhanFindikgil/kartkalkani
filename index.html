@@ -198,7 +198,7 @@
               <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-blue-200">
                 <i data-lucide="activity" class="w-3.5 h-3.5"></i> Güncel Borç Özeti
               </span>
-              <h2 class="text-xl sm:text-2xl font-extrabold mt-0.5 text-white">Kartlarınızın Faiz ve Vergi Analizi</h2>
+              <h2 class="text-xl sm:text-2xl font-extrabold mt-0.5 text-white">Tüm Kartlarınız Tek Ekranda, Net Ödeme Planınız Hazır</h2>
             </div>
             <div id="bracket-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-[#001F52] border border-white/15 text-xs font-medium text-blue-100 self-start sm:self-auto">
               <i data-lucide="calendar" class="w-3.5 h-3.5 text-blue-300"></i>
@@ -228,11 +228,11 @@
               <p class="text-[11px] text-red-200/80 mt-1">Faize eklenen %30 yasal vergi</p>
             </div>
 
-            <!-- Metric 4: 6-Month Savings -->
+            <!-- Metric 4: 6-Month Savings vs Minimum Trap -->
             <div class="bg-[#0E9F6E]/25 rounded-xl p-4 border border-emerald-400/40">
-              <p class="text-xs font-medium text-emerald-100">6 Aylık Faiz ve Vergi Tasarrufu</p>
+              <p class="text-xs font-medium text-emerald-100">Asgariye Kıyasla 6 Aylık Tasarruf</p>
               <p id="hero-six-month-savings" class="text-2xl font-extrabold text-emerald-300 mt-1">0 TL</p>
-              <p class="text-[11px] text-emerald-100/85 mt-1">Eşit ödemeye kıyasla cebinizde kalan</p>
+              <p class="text-[11px] text-emerald-100/85 mt-1">Asgari sarmalından çıkınca cebinizde kalan</p>
             </div>
           </div>
         </div>
@@ -369,7 +369,7 @@
                   <i data-lucide="list-checks" class="w-5 h-5 text-[#0072CE]"></i>
                   6 Aylık Ödeme Sırası ve Aksiyon Planı
                 </h3>
-                <p class="text-xs text-[#4A5E7A] mt-0.5">Önce tüm kartların asgari tutarı kapatılır; artan bütçe en yüksek faizli karta aktarılır.</p>
+                <p class="text-xs text-[#4A5E7A] mt-0.5">Her ay hangi karta kaç TL yatıracağınızı tek tek hesaplar; Excel ve kafa karışıklığına son verir.</p>
               </div>
               <button id="btn-print-plan" onclick="window.print()" class="hidden no-print inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#E6EFFA] hover:bg-[#D6E2F0] text-[#002D72] text-xs font-bold transition-colors">
                 <i data-lucide="printer" class="w-3.5 h-3.5"></i>
@@ -426,17 +426,17 @@
                     </svg>
                   </div>
                   <h4 class="text-lg font-extrabold leading-snug text-white">
-                    Bankalara fazladan <span id="paywall-savings-amount" class="text-emerald-300">0 TL</span> faiz ödemeyin
+                    Hangi karta kaç TL yatıracağım derdine son
                   </h4>
                   <p class="text-xs text-blue-100 mt-2 leading-relaxed">
-                    1. aydan 6. aya kadar her ay hangi karta tam olarak kaç TL yatırmanız gerektiğini gösteren ödeme planını açın.
+                    Her ay tek tek hesap yapmadan, 6 ay boyunca hangi karta tam olarak kaç TL ödeyeceğinizi gösteren net ödeme haritanızı ve PDF çıktınızı hemen açın.
                   </p>
 
                   <!-- Shopier Checkout Link -->
                   <a href="https://shopier.com/54477506" target="_blank" rel="noopener noreferrer"
                     class="mt-4 w-full py-3 px-4 rounded-xl bg-[#0072CE] hover:bg-[#0052A5] text-white font-extrabold text-sm transition-colors shadow-lg inline-flex items-center justify-center gap-2">
                     <i data-lucide="shield-check" class="w-4 h-4"></i>
-                    Planı Aç — 1.000 TL (Shopier)
+                    Planı Aç — 199 TL (Shopier)
                   </a>
                   <p class="text-[11px] text-blue-200 font-medium mt-2">
                     Tek Seferlik Ödeme • Abonelik Yok • Ömür Boyu Erişim
@@ -1149,16 +1149,13 @@
       const simOpt = simulateSixMonths(state.cards, state.budget, 'optimized');
 
       const totalMonthlyTaxLeak = plan.reduce((s, p) => s + p.taxAmount, 0);
-      const savingsVsEqual = Math.max(0, simEqual.totalInterestPaid - simOpt.totalInterestPaid);
       const savingsVsMin = Math.max(0, simMin.totalInterestPaid - simOpt.totalInterestPaid);
-      const headlineSavings = savingsVsEqual > 100 ? savingsVsEqual : savingsVsMin;
 
       document.getElementById('hero-total-debt').textContent = formatTL(totalDebt);
       document.getElementById('hero-card-count').textContent = `${state.cards.length} kayıtlı kart`;
       document.getElementById('hero-total-min').textContent = formatTL(totalMin);
       document.getElementById('hero-tax-leak').textContent = formatTL(totalMonthlyTaxLeak);
-      document.getElementById('hero-six-month-savings').textContent = formatTL(headlineSavings);
-      document.getElementById('paywall-savings-amount').textContent = formatTL(headlineSavings);
+      document.getElementById('hero-six-month-savings').textContent = formatTL(savingsVsMin);
 
       renderCardsList();
       renderActionPlan(plan);
@@ -1374,7 +1371,6 @@
       }
 
       if (isInterestMode) {
-        // BAR CHART: Crisp side-by-side comparison of 6-month total interest + tax
         projectionChartInstance = new Chart(ctx, {
           type: 'bar',
           data: {
@@ -1426,7 +1422,6 @@
           }
         });
       } else {
-        // LINE CHART: 6-Month Remaining Debt Trajectory
         const labels = ['Bugün', '1. Ay', '2. Ay', '3. Ay', '4. Ay', '5. Ay', '6. Ay'];
         projectionChartInstance = new Chart(ctx, {
           type: 'line',
