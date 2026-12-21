@@ -258,7 +258,7 @@
 
             <div class="flex items-center gap-3 mb-3">
               <div class="relative flex-1">
-                <input type="number" id="budget-input" min="0" step="1000" value="130000"
+                <input type="number" id="budget-input" min="0" step="1000" value="145000"
                   oninput="handleBudgetChange(this.value)"
                   class="w-full pl-4 pr-12 py-2.5 text-lg font-extrabold text-[#0D1B3E] bg-[#F2F6FC] border border-[#D6E2F0] rounded-xl focus:ring-2 focus:ring-[#0072CE] focus:border-[#0072CE] outline-none" />
                 <span class="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-bold text-[#4A5E7A]">TL</span>
@@ -269,7 +269,7 @@
               </button>
             </div>
 
-            <input type="range" id="budget-slider" min="0" max="300000" step="1000" value="130000"
+            <input type="range" id="budget-slider" min="0" max="400000" step="1000" value="145000"
               oninput="handleBudgetChange(this.value)" class="w-full" />
 
             <div class="flex justify-between text-[11px] font-medium text-[#4A5E7A] mt-1.5">
@@ -466,22 +466,22 @@
             </div>
           </div>
 
-          <!-- 6-Month Comparison Chart (Default: Cumulative Interest + Tax, Toggleable to Remaining Debt) -->
+          <!-- 6-Month Comparison Chart (Default: Bar Chart for Total 6-Month Interest + Tax, Toggleable to Remaining Debt Line Chart) -->
           <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-[#D6E2F0] print-break-avoid">
             <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
               <div>
                 <h3 id="chart-title" class="text-base font-extrabold text-[#002D72] flex items-center gap-2">
-                  <i data-lucide="line-chart" class="w-5 h-5 text-[#0072CE]"></i>
-                  <span>6 Aylık Biriken Faiz + Vergi Karşılaştırması</span>
+                  <i data-lucide="bar-chart-3" class="w-5 h-5 text-[#0072CE]"></i>
+                  <span>6 Aylık Toplam Faiz + Vergi Yükü</span>
                 </h3>
-                <p id="chart-subtitle" class="text-xs text-[#4A5E7A] mt-0.5">Aynı aylık bütçeyle bankalara ödeyeceğiniz toplam faiz ve vergi farkı</p>
+                <p id="chart-subtitle" class="text-xs text-[#4A5E7A] mt-0.5">3 farklı ödeme stratejisinde bankalara ödeyeceğiniz toplam faiz ve vergi tutarı</p>
               </div>
 
               <!-- Chart Mode Toggle -->
               <div class="inline-flex items-center bg-[#F2F6FC] p-1 rounded-xl border border-[#D6E2F0] text-xs no-print">
                 <button id="btn-chart-interest" onclick="setChartMode('interest')"
                   class="px-3 py-1.5 rounded-lg font-bold transition-all bg-[#002D72] text-white shadow-sm whitespace-nowrap">
-                  Biriken Faiz + Vergi
+                  Toplam Faiz + Vergi
                 </button>
                 <button id="btn-chart-debt" onclick="setChartMode('debt')"
                   class="px-3 py-1.5 rounded-lg font-bold transition-all text-[#4A5E7A] hover:text-[#002D72] whitespace-nowrap">
@@ -728,7 +728,7 @@
     // -------------------------------------------------------------------------
     // 1. CONSTANTS, API ENDPOINT & TURKISH BANKING RULES
     // -------------------------------------------------------------------------
-    const STORAGE_KEY = 'kartkalkani_cards_v2';
+    const STORAGE_KEY = 'kartkalkani_cards_v3';
     const UNLOCK_STORAGE_KEY = 'kartkalkani_unlocked_v1';
     const VERIFY_API_URL = 'https://kartkalkani-api.yavuzhanfindikgil.workers.dev/verify';
     const TAX_MULTIPLIER = 1.30; // %15 KKDF + %15 BSMV = 1.30x on interest
@@ -759,9 +759,9 @@
     };
 
     const SAMPLE_CARDS = [
-      { id: 'c1', name: 'Worldcard', limit: 220000, debt: 195000, day: 15, isCash: false },
-      { id: 'c2', name: 'Bonus Card', limit: 120000, debt: 65000, day: 20, isCash: false },
-      { id: 'c3', name: 'Maximum Card', limit: 45000, debt: 22000, day: 25, isCash: false }
+      { id: 'c1', name: 'Worldcard', limit: 240000, debt: 205000, day: 15, isCash: false },
+      { id: 'c2', name: 'Nakit Avans / KMH', limit: 120000, debt: 95000, day: 10, isCash: true },
+      { id: 'c3', name: 'Maximum Card', limit: 45000, debt: 28000, day: 25, isCash: false }
     ];
 
     // -------------------------------------------------------------------------
@@ -769,11 +769,11 @@
     // -------------------------------------------------------------------------
     let state = {
       cards: [],
-      budget: 130000,
+      budget: 145000,
       bracketVersion: 'dec2026',
       isUnlocked: false,
       activeTab: 'optimizer',
-      chartMode: 'interest' // 'interest' (default) | 'debt'
+      chartMode: 'interest' // 'interest' (Bar Chart) | 'debt' (Line Chart)
     };
 
     let projectionChartInstance = null;
@@ -1350,8 +1350,8 @@
       if (mode === 'interest') {
         btnInterest.className = 'px-3 py-1.5 rounded-lg font-bold transition-all bg-[#002D72] text-white shadow-sm whitespace-nowrap';
         btnDebt.className = 'px-3 py-1.5 rounded-lg font-bold transition-all text-[#4A5E7A] hover:text-[#002D72] whitespace-nowrap';
-        titleEl.textContent = '6 Aylık Biriken Faiz + Vergi Karşılaştırması';
-        subtitleEl.textContent = 'Aynı aylık bütçeyle bankalara ödeyeceğiniz toplam faiz ve vergi farkı';
+        titleEl.textContent = '6 Aylık Toplam Faiz + Vergi Yükü';
+        subtitleEl.textContent = '3 farklı ödeme stratejisinde bankalara ödeyeceğiniz toplam faiz ve vergi tutarı';
       } else {
         btnDebt.className = 'px-3 py-1.5 rounded-lg font-bold transition-all bg-[#002D72] text-white shadow-sm whitespace-nowrap';
         btnInterest.className = 'px-3 py-1.5 rounded-lg font-bold transition-all text-[#4A5E7A] hover:text-[#002D72] whitespace-nowrap';
@@ -1367,82 +1367,137 @@
 
     function renderProjectionChart(simMin, simEqual, simOpt) {
       const ctx = document.getElementById('projectionChart').getContext('2d');
-      const labels = ['Bugün', '1. Ay', '2. Ay', '3. Ay', '4. Ay', '5. Ay', '6. Ay'];
       const isInterestMode = state.chartMode === 'interest';
 
       if (projectionChartInstance) {
         projectionChartInstance.destroy();
       }
 
-      projectionChartInstance = new Chart(ctx, {
-        type: 'line',
-        data: {
-          labels,
-          datasets: [
-            {
-              label: 'Yalnızca Asgari Ödeme',
-              data: isInterestMode ? simMin.cumulativeInterest : simMin.balances,
-              borderColor: '#DC2626',
-              backgroundColor: 'rgba(220, 38, 38, 0.08)',
-              borderWidth: 2.5,
-              borderDash: [5, 5],
-              tension: 0.3,
-              pointRadius: 3
+      if (isInterestMode) {
+        // BAR CHART: Crisp side-by-side comparison of 6-month total interest + tax
+        projectionChartInstance = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: ['Yalnızca Asgari Ödeme', 'Mevcut Düzen (Eşit)', 'Optimize Edilmiş Plan'],
+            datasets: [{
+              label: '6 Aylık Toplam Faiz + Vergi',
+              data: [
+                Math.round(simMin.totalInterestPaid),
+                Math.round(simEqual.totalInterestPaid),
+                Math.round(simOpt.totalInterestPaid)
+              ],
+              backgroundColor: [
+                'rgba(220, 38, 38, 0.85)',
+                'rgba(217, 119, 6, 0.85)',
+                'rgba(0, 114, 206, 0.92)'
+              ],
+              borderColor: ['#DC2626', '#D97706', '#002D72'],
+              borderWidth: 2,
+              borderRadius: 10,
+              maxBarThickness: 72
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => `Toplam Faiz + Vergi: ${formatTL(ctx.parsed.y)}`
+                }
+              }
             },
-            {
-              label: 'Mevcut Düzende (Eşit Ödeme)',
-              data: isInterestMode ? simEqual.cumulativeInterest : simEqual.balances,
-              borderColor: '#D97706',
-              backgroundColor: 'rgba(217, 119, 6, 0.08)',
-              borderWidth: 2.5,
-              tension: 0.3,
-              pointRadius: 3
-            },
-            {
-              label: 'Optimize Edilmiş Plan',
-              data: isInterestMode ? simOpt.cumulativeInterest : simOpt.balances,
-              borderColor: '#0072CE',
-              backgroundColor: 'rgba(0, 114, 206, 0.14)',
-              borderWidth: 3.5,
-              fill: true,
-              tension: 0.3,
-              pointRadius: 4,
-              pointBackgroundColor: '#002D72'
-            }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          interaction: { mode: 'index', intersect: false },
-          plugins: {
-            legend: {
-              position: 'top',
-              labels: { usePointStyle: true, font: { family: 'Inter', size: 11, weight: '600' }, color: '#0D1B3E' }
-            },
-            tooltip: {
-              callbacks: {
-                label: (ctx) => `${ctx.dataset.label}: ${formatTL(ctx.parsed.y)}`
+            scales: {
+              y: {
+                beginAtZero: true,
+                ticks: {
+                  font: { family: 'Inter', size: 11 },
+                  color: '#4A5E7A',
+                  callback: (val) => new Intl.NumberFormat('tr-TR', { notation: 'compact' }).format(val) + ' ₺'
+                },
+                grid: { color: '#E6EFFA' }
+              },
+              x: {
+                ticks: { font: { family: 'Inter', size: 11, weight: '700' }, color: '#0D1B3E' },
+                grid: { display: false }
               }
             }
-          },
-          scales: {
-            y: {
-              beginAtZero: true,
-              ticks: {
-                font: { family: 'Inter', size: 11 },
-                color: '#4A5E7A',
-                callback: (val) => new Intl.NumberFormat('tr-TR', { notation: 'compact' }).format(val) + ' ₺'
+          }
+        });
+      } else {
+        // LINE CHART: 6-Month Remaining Debt Trajectory
+        const labels = ['Bugün', '1. Ay', '2. Ay', '3. Ay', '4. Ay', '5. Ay', '6. Ay'];
+        projectionChartInstance = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [
+              {
+                label: 'Yalnızca Asgari Ödeme',
+                data: simMin.balances,
+                borderColor: '#DC2626',
+                backgroundColor: 'rgba(220, 38, 38, 0.08)',
+                borderWidth: 2.5,
+                borderDash: [5, 5],
+                tension: 0.3,
+                pointRadius: 3
               },
-              grid: { color: '#E6EFFA' }
+              {
+                label: 'Mevcut Düzende (Eşit Ödeme)',
+                data: simEqual.balances,
+                borderColor: '#D97706',
+                backgroundColor: 'rgba(217, 119, 6, 0.08)',
+                borderWidth: 2.5,
+                tension: 0.3,
+                pointRadius: 3
+              },
+              {
+                label: 'Optimize Edilmiş Plan',
+                data: simOpt.balances,
+                borderColor: '#0072CE',
+                backgroundColor: 'rgba(0, 114, 206, 0.14)',
+                borderWidth: 3.5,
+                fill: true,
+                tension: 0.3,
+                pointRadius: 4,
+                pointBackgroundColor: '#002D72'
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: {
+                position: 'top',
+                labels: { usePointStyle: true, font: { family: 'Inter', size: 11, weight: '600' }, color: '#0D1B3E' }
+              },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => `${ctx.dataset.label}: ${formatTL(ctx.parsed.y)}`
+                }
+              }
             },
-            x: {
-              ticks: { font: { family: 'Inter', size: 11 }, color: '#4A5E7A' },
-              grid: { display: false }
+            scales: {
+              y: {
+                beginAtZero: true,
+                ticks: {
+                  font: { family: 'Inter', size: 11 },
+                  color: '#4A5E7A',
+                  callback: (val) => new Intl.NumberFormat('tr-TR', { notation: 'compact' }).format(val) + ' ₺'
+                },
+                grid: { color: '#E6EFFA' }
+              },
+              x: {
+                ticks: { font: { family: 'Inter', size: 11 }, color: '#4A5E7A' },
+                grid: { display: false }
+              }
             }
           }
-        }
-      });
+        });
+      }
 
       document.getElementById('projection-summary').innerHTML = `
         <div class="p-3 rounded-xl bg-red-50/70 border border-red-100">
@@ -1541,7 +1596,7 @@
 
     function loadSampleCards() {
       state.cards = JSON.parse(JSON.stringify(SAMPLE_CARDS));
-      state.budget = 130000;
+      state.budget = 145000;
       saveCards();
       renderAll();
       showToast('Örnek kredi kartları yüklendi.');
