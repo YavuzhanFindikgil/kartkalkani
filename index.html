@@ -661,11 +661,15 @@
           </p>
           <ul class="mt-4 space-y-2 text-xs">
             <li class="flex justify-between p-2.5 rounded-lg bg-[#F2F6FC]">
-              <span class="font-medium text-[#0D1B3E]">Limit ≤ 50.000 TL</span>
+              <span class="font-medium text-[#0D1B3E]">Limit ≤ 100.000 TL</span>
               <strong class="text-[#0E9F6E]">%20</strong>
             </li>
             <li class="flex justify-between p-2.5 rounded-lg bg-[#F2F6FC]">
-              <span class="font-medium text-[#0D1B3E]">Limit > 50.000 TL</span>
+              <span class="font-medium text-[#0D1B3E]">100.000 – 200.000 TL</span>
+              <strong class="text-[#0052A5]">%30</strong>
+            </li>
+            <li class="flex justify-between p-2.5 rounded-lg bg-[#F2F6FC]">
+              <span class="font-medium text-[#0D1B3E]">Limit > 200.000 TL</span>
               <strong class="text-[#D97706]">%40</strong>
             </li>
           </ul>
@@ -821,7 +825,9 @@
     // 4. CORE TURKISH BANKING MATH
     // -------------------------------------------------------------------------
     function getMinPaymentRate(limit) {
-      return limit <= 50000 ? 0.20 : 0.40;
+      if (limit <= 100000) return 0.20;
+      if (limit <= 200000) return 0.30;
+      return 0.40;
     }
 
     function getTCMBRates(debt, isCash, version = state.bracketVersion) {
@@ -1717,10 +1723,10 @@
 
     function escapeHtml(str) {
       return String(str)
-        .replace(/&/g, '&')
-        .replace(/</g, '<')
-        .replace(/>/g, '>')
-        .replace(/"/g, '"');
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
     // -------------------------------------------------------------------------
