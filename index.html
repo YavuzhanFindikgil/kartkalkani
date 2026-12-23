@@ -1364,6 +1364,10 @@
       return date.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' });
     }
 
+    function formatLongDate(date) {
+      return date.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' });
+    }
+
     // Kullanıcının ekstreden girdiği tarih; geçmişte kaldıysa veya çok ilerideyse yok sayılır
     function getEnteredDueDate(card, now = new Date()) {
       const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(card.dueDate || '');
@@ -1376,13 +1380,14 @@
     // Bugünden (bugün dahil) sonraki 6 ödeme tarihi. isExact: tarih ekstreden girilmiş.
     function getPaymentDates(card, now = new Date()) {
       const today = startOfDay(now);
-      const estimate = offset => {
+      const cutoff = offset => {
         const year = today.getFullYear();
         const month = today.getMonth() + offset;
         // Kesim günü 29-31 ise kısa aylarda ayın son günü
         const day = Math.min(card.day, new Date(year, month + 1, 0).getDate());
-        return addDays(new Date(year, month, day), card.isKmh ? 0 : MIN_DAYS_TO_DUE);
+        return new Date(year, month, day);
       };
+      const estimate = offset => addDays(cutoff(offset), card.isKmh ? 0 : MIN_DAYS_TO_DUE);
 
       const entered = card.isKmh ? null : getEnteredDueDate(card, now);
       let first = -2;
@@ -1398,8 +1403,8 @@
 
       return Array.from({ length: 6 }, (_, i) => (
         i === 0 && entered
-          ? { date: entered, isExact: true }
-          : { date: estimate(first + i), isExact: false }
+          ? { date: entered, cutoff: cutoff(first), isExact: true }
+          : { date: estimate(first + i), cutoff: cutoff(first + i), isExact: false }
       ));
     }
 
@@ -2003,8 +2008,8 @@
 
       const hasKmh = plan.some(item => item.isKmh);
       const dateNote = [
-        plan.some(item => !item.isKmh) ? `Kartlarda hesap kesim gününden ${MIN_DAYS_TO_DUE} gün sonrasını yazdık; bu, yasadaki en kısa süre. Bankan daha geç bir tarih verebilir.` : '',
-        hasKmh ? 'Ek hesapta (KMH) girdiğin günü, bankanın faizi tahsil ettiği gün saydık.' : ''
+        plan.some(item => !item.isKmh) ? `Kartlarda en geç ödeme için hesap kesiminden ${MIN_DAYS_TO_DUE} gün sonrasını yazdık; bu, yasadaki en kısa süre. Bankan daha geç bir tarih verebilir.` : '',
+        hasKmh ? 'Ek hesapta (KMH) tarih, girdiğin faiz günüdür.' : ''
       ].filter(Boolean).join(' ');
 
       report.innerHTML = `
@@ -2034,9 +2039,10 @@
               <tr>
                 <th></th>
                 <th class="r-left">Kart / hesap</th>
-                <th>Son ödeme</th>
+                <th>Hesap kesimi</th>
+                <th>En geç ödeme</th>
                 <th>Yatıracağın tutar</th>
-                <th>Sonra kalan<br>(faiz dahil)</th>
+                <th class="r-num">Sonra kalan<br>(faiz dahil)</th>
                 <th>Ödedim</th>
               </tr>
             </thead>
@@ -2048,8 +2054,9 @@
                     <div class="r-name">${escapeHtml(item.name)}</div>
                     <div class="r-note">${reportCardNote(item)}</div>
                   </td>
+                  <td class="r-num">${item.isKmh ? '–' : formatLongDate(paymentDates[item.id][0].cutoff)}</td>
                   <td class="r-num">
-                    <div class="r-date">${paymentDates[item.id][0].date.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })}</div>
+                    <div class="r-date">${formatLongDate(paymentDates[item.id][0].date)}</div>
                     <div class="r-note">${paymentDates[item.id][0].date.toLocaleDateString('tr-TR', { weekday: 'long' })}, ${paymentDates[item.id][0].isExact ? 'ekstrenden' : 'tahmini'}</div>
                   </td>
                   <td class="r-pay">${formatTL(item.allocated)}</td>
@@ -2059,6 +2066,7 @@
               <tr class="r-total r-first-total">
                 <td></td>
                 <td class="r-left">Toplam</td>
+                <td></td>
                 <td></td>
                 <td class="r-num">${formatTL(firstMonth.totalPaid)}</td>
                 <td class="r-num">${formatTL(firstMonth.endTotalDebt)}</td>
@@ -2072,7 +2080,7 @@
 
         <section class="${plan.length <= 8 ? 'r-keep' : ''}">
           <h2>6 aylık ödeme takvimin</h2>
-          <p class="r-sub">Üstte son ödeme tarihi, kalın yazıyla yatıracağın tutar, altta faizle birlikte kalan borç var. Tutarlar TL.</p>
+          <p class="r-sub">Üstte en geç ödeme tarihi, kalın yazıyla yatıracağın tutar, altta faizle birlikte kalan borç var. Tutarlar TL.</p>
           <table class="r-calendar">
             <thead>
               <tr>
