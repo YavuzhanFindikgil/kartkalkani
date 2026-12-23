@@ -77,6 +77,11 @@
       transform: scale(1.1);
     }
 
+    /* Bağlantıyla gidilen bölüm yapışkan üst menünün altında kalmasın */
+    #card-form, #iletisim, #iade, #gizlilik {
+      scroll-margin-top: 220px;
+    }
+
     /* Print Styling for Clean PDF Export */
     @media print {
       .no-print {
@@ -487,12 +492,22 @@
               <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-blue-200">
                 <i data-lucide="activity" class="w-3.5 h-3.5"></i> Güncel Borç Özeti
               </span>
-              <h2 class="text-xl sm:text-2xl font-extrabold mt-0.5 text-white">Tüm Kartlarınız Tek Ekranda, Net Ödeme Planınız Hazır</h2>
+              <h2 class="text-xl sm:text-2xl font-extrabold mt-0.5 text-white">Hangi karta, hangi gün, kaç TL? 6 ayın belli olsun.</h2>
+              <p class="text-sm text-blue-100 mt-1.5">Kartlarını ve aylık bütçeni yaz, ödeme planın ay ay çıksın.</p>
             </div>
             <div id="bracket-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-[#001F52] border border-white/15 text-xs font-medium text-blue-100 self-start sm:self-auto">
               <i data-lucide="calendar" class="w-3.5 h-3.5 text-blue-300"></i>
               <span>TCMB Aralık 2026 Dilimleri Geçerli</span>
             </div>
+          </div>
+
+          <!-- Örnek kartlar listedeyken görünür -->
+          <div id="sample-notice" class="hidden no-print mb-4 p-3.5 rounded-xl bg-white text-[#002B72] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <p class="text-sm"><strong>Bu rakamlar örnek.</strong> Aşağıdaki örnek kartlardan hesaplandı, senin borcun değil.</p>
+            <button onclick="startWithOwnCards()"
+              class="px-4 py-2.5 rounded-xl bg-[#0053FA] hover:bg-[#002B72] text-white text-sm font-bold transition-colors whitespace-nowrap">
+              Kendi kartlarımı gir
+            </button>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 print-grid-4">
@@ -517,11 +532,11 @@
               <p class="text-[11px] text-red-200/80 mt-1">Faize eklenen %30 yasal vergi</p>
             </div>
 
-            <!-- Metric 4: 6-Month Savings vs Minimum Trap -->
+            <!-- Metric 4: 6 aylık faiz farkı; neye göre hesaplandığı altında yazar -->
             <div class="bg-[#0E9F6E]/25 rounded-xl p-4 border border-emerald-400/40">
-              <p class="text-xs font-medium text-emerald-100">Asgariye Kıyasla 6 Aylık Tasarruf</p>
+              <p class="text-xs font-medium text-emerald-100">6 Ayda Daha Az Faiz + Vergi (Tahmini)</p>
               <p id="hero-six-month-savings" class="text-2xl font-extrabold text-emerald-300 mt-1">0 TL</p>
-              <p class="text-[11px] text-emerald-100/85 mt-1">Asgari sarmalından çıkınca cebinizde kalan</p>
+              <p id="hero-savings-basis" class="text-[11px] text-emerald-100 mt-1"></p>
             </div>
           </div>
         </div>
@@ -640,7 +655,7 @@
                 <label for="input-card-due" class="block text-[11px] font-semibold text-[#4A5E7A] mb-1">Ekstrenizdeki Son Ödeme Tarihi (isteğe bağlı)</label>
                 <input type="date" id="input-card-due"
                   class="w-full px-3 py-2 text-sm bg-white border border-[#D6E2F0] rounded-lg focus:ring-2 focus:ring-[#0072CE] outline-none text-[#0D1B3E]" />
-                <p class="text-[11px] text-[#4A5E7A] mt-1">Boş bırakırsanız PDF'teki tarih, kesim gününden 10 gün sonrası olarak tahmin edilir.</p>
+                <p class="text-[11px] text-[#4A5E7A] mt-1">Boş bırakırsan ödeme tarihi, kesim gününden 10 gün sonrası olarak tahmin edilir.</p>
               </div>
 
               <label class="flex items-center gap-2 text-xs text-[#0D1B3E] cursor-pointer pt-1">
@@ -704,7 +719,7 @@
                         <i data-lucide="calendar-days" class="w-3.5 h-3.5 text-[#0072CE]"></i>
                         6 Aylık Adım Adım Ödeme Takvimi
                       </h4>
-                      <p class="text-[11px] text-[#4A5E7A] mt-0.5">Aynı aylık bütçeyle her ay hangi karta tam olarak ne kadar yatırmanız gerektiği</p>
+                      <p class="text-[11px] text-[#4A5E7A] mt-0.5">Her ay hangi karta, en geç hangi gün, ne kadar yatıracağın. Tarihler tahminidir, ekstrenden kontrol et.</p>
                     </div>
                   </div>
                   <div id="six-month-schedule-container" class="overflow-x-auto rounded-xl border border-[#D6E2F0]">
@@ -731,10 +746,10 @@
                     </svg>
                   </div>
                   <h4 class="text-lg font-extrabold leading-snug text-white">
-                    Hangi karta kaç TL yatıracağım derdine son
+                    Hangi karta, hangi gün, kaç TL. 6 ayın belli.
                   </h4>
                   <p class="text-xs text-blue-100 mt-2 leading-relaxed">
-                    Her ay tek tek hesap yapmadan, 6 ay boyunca hangi karta tam olarak kaç TL ödeyeceğinizi gösteren net ödeme haritanızı ve PDF çıktınızı hemen açın.
+                    Her kart için yatıracağın tutarı ve ödeme gününü 6 ay boyunca gör, planını PDF olarak kaydet. Tutarlar ve tarihler girdiğin bilgilere göre tahmindir.
                   </p>
 
                   <!-- Shopier Checkout Link -->
@@ -745,6 +760,11 @@
                   </a>
                   <p class="text-[11px] text-blue-200 font-medium mt-2">
                     Tek Seferlik Ödeme • Abonelik Yok • Ömür Boyu Erişim
+                  </p>
+                  <p class="text-xs text-white mt-3 flex flex-wrap justify-center gap-x-4 gap-y-1">
+                    <a href="#iade" onclick="openInfo('iade')" class="underline underline-offset-2 py-1">14 gün içinde iade</a>
+                    <a href="#iletisim" onclick="openInfo('iletisim')" class="underline underline-offset-2 py-1">Bize ulaş</a>
+                    <a href="#gizlilik" onclick="openInfo('gizlilik')" class="underline underline-offset-2 py-1">Gizlilik</a>
                   </p>
 
                   <!-- Dynamic Email + Order ID Unlock Form -->
@@ -765,6 +785,9 @@
                     <p id="unlock-error" class="hidden text-[11px] font-semibold text-red-300 mt-2">
                       E-posta veya sipariş numarası eşleşmedi. Lütfen Shopier sipariş onayındaki bilgileri kontrol edin.
                     </p>
+                    <p class="text-[11px] text-blue-100 mt-2">
+                      Planın açılmıyorsa <a href="#iletisim" onclick="openInfo('iletisim')" class="underline underline-offset-2 text-white">bize yaz</a>.
+                    </p>
                   </div>
                 </div>
               </div>
@@ -779,7 +802,7 @@
                   <i data-lucide="bar-chart-3" class="w-5 h-5 text-[#0072CE]"></i>
                   <span>6 Aylık Toplam Faiz + Vergi Yükü</span>
                 </h3>
-                <p id="chart-subtitle" class="text-xs text-[#4A5E7A] mt-0.5">Yalnızca asgari ödeme ile optimize plan arasındaki toplam faiz ve vergi farkı</p>
+                <p id="chart-subtitle" class="text-xs text-[#4A5E7A] mt-0.5">Her ay yalnızca asgariyi ödersen ve planı uygularsan işleyen tahmini faiz ve vergi</p>
               </div>
 
               <!-- Chart Mode Toggle -->
@@ -801,6 +824,7 @@
             <div id="projection-summary" class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4 pt-4 border-t border-[#E6EFFA] text-xs">
               <!-- Populated by JS -->
             </div>
+            <p id="projection-explainer" class="mt-3 text-sm leading-relaxed text-[#0D1B3E]"></p>
           </div>
 
         </div>
@@ -1006,6 +1030,44 @@
         </div>
       </div>
     </section>
+    <!-- İletişim, iade ve gizlilik: her sekmede görünür -->
+    <section class="mt-8 space-y-3 no-print" aria-labelledby="info-title">
+      <h2 id="info-title" class="text-xl font-extrabold text-[#002B72]">Satın almadan önce bil</h2>
+
+      <details id="iletisim" class="bg-white rounded-2xl border border-[#D6E2F0] px-5">
+        <summary class="py-4 text-base font-bold text-[#002B72] cursor-pointer">Bize ulaş</summary>
+        <div class="pb-5 space-y-3 text-sm leading-relaxed text-[#0D1B3E]">
+          <p>Planın açılmadıysa, bir şeyi anlamadıysan ya da iade istiyorsan bize yaz. Sipariş numaranı eklersen daha hızlı bakarız.</p>
+          <dl class="grid grid-cols-1 sm:grid-cols-[8rem_1fr] gap-x-4 gap-y-1">
+            <dt class="text-[#4A5E7A]">Satıcı</dt><dd class="font-semibold mb-2 sm:mb-0">[SATICI ADI]</dd>
+            <dt class="text-[#4A5E7A]">E-posta</dt><dd class="font-semibold mb-2 sm:mb-0">[DESTEK E-POSTASI]</dd>
+            <dt class="text-[#4A5E7A]">Telefon</dt><dd class="font-semibold mb-2 sm:mb-0">[TELEFON]</dd>
+            <dt class="text-[#4A5E7A]">Adres</dt><dd class="font-semibold mb-2 sm:mb-0">[ADRES]</dd>
+            <dt class="text-[#4A5E7A]">Instagram, TikTok</dt><dd class="font-semibold">@kartkalkani.tr</dd>
+          </dl>
+        </div>
+      </details>
+
+      <details id="iade" class="bg-white rounded-2xl border border-[#D6E2F0] px-5">
+        <summary class="py-4 text-base font-bold text-[#002B72] cursor-pointer">İade koşulu: 14 gün içinde koşulsuz</summary>
+        <div class="pb-5 space-y-3 text-sm leading-relaxed text-[#0D1B3E]">
+          <p>199 TL'yi bir kez ödersin, abonelik başlamaz. Memnun kalmazsan satın aldığın günden itibaren 14 gün içinde bize yaz, neden sormadan paranın tamamını geri öderiz.</p>
+          <p>Yazarken Shopier'de kullandığın e-posta adresini ve sipariş numaranı ekle. İadeyi, talebin bize ulaştıktan sonra en geç 14 gün içinde ödeme yaptığın yöntemle başlatırız. Tutarın kartına yansıması bankana göre birkaç gün sürebilir.</p>
+          <p>Bir anlaşmazlık olursa tüketici hakem heyetine veya tüketici mahkemesine başvurabilirsin.</p>
+        </div>
+      </details>
+
+      <details id="gizlilik" class="bg-white rounded-2xl border border-[#D6E2F0] px-5">
+        <summary class="py-4 text-base font-bold text-[#002B72] cursor-pointer">Gizlilik: hangi bilgin nereye gidiyor?</summary>
+        <div class="pb-5 space-y-3 text-sm leading-relaxed text-[#0D1B3E]">
+          <p><strong>Kart ve borç bilgilerin sende kalır.</strong> Yazdığın kart adı, limit, borç ve tarihler yalnızca kullandığın tarayıcıda saklanır, bize gönderilmez. "Temizle" düğmesiyle istediğin an silebilirsin. Kart numaranı, CVV'ni ya da banka şifreni hiçbir zaman istemeyiz.</p>
+          <p><strong>Ödemeyi Shopier alır.</strong> Kart numaranı Shopier'in sayfasına yazarsın, biz görmeyiz.</p>
+          <p><strong>Planını açarken iki bilgi gönderirsin.</strong> E-posta adresin ve sipariş numaran, siparişini doğrulamak için Cloudflare üzerinde çalışan servisimize gider. Bunu, satın aldığın planı sana açabilmek için yaparız (KVKK madde 5, sözleşmenin ifası). [KAYIT SÜRESİ: servisin bu bilgileri saklayıp saklamadığı doğrulanacak]</p>
+          <p><strong>Site başka servislerden de yararlanır.</strong> Sayfa GitHub'da barınır; yazı tipi, simge ve grafik dosyaları Google Fonts, Tailwind, jsDelivr ve unpkg'den yüklenir. Bu servisler ve Cloudflare, bağlantı kurulurken IP adresini görür ve sunucuları yurt dışında olabilir. Sitede reklam ya da ziyaretçi takip kodu yok.</p>
+          <p><strong>Haklarını kullanabilirsin.</strong> Veri sorumlusu, "Bize ulaş" bölümündeki satıcıdır. Hakkında hangi bilgilerin işlendiğini sorabilir, düzeltilmesini veya silinmesini isteyebilir, KVKK madde 11'deki diğer haklarını kullanabilirsin. Bunun için aynı bölümdeki e-posta adresine yaz.</p>
+        </div>
+      </details>
+    </section>
   </main>
 
   <!-- Footer -->
@@ -1024,9 +1086,9 @@
           <line x1="38.5" y1="51.5" x2="38.5" y2="57.5" stroke="#002D72" stroke-width="1.2"/>
           <line x1="34" y1="54.5" x2="43" y2="54.5" stroke="#002D72" stroke-width="1.2"/>
         </svg>
-        <p><strong class="text-[#002D72]">KartKalkanı</strong> — Tüm hesaplamalar cihazınızda (tarayıcıda) yapılır. Kart verileriniz hiçbir sunucuya gönderilmez.</p>
+        <p><strong class="text-[#002D72]">KartKalkanı</strong> — Hesaplamalar tarayıcında yapılır, kart ve borç bilgilerin bize gönderilmez.</p>
       </div>
-      <p>Bilgilendirme amaçlıdır; kesin tutarlar için bankanızın ekstre verilerini esas alınız.</p>
+      <p>Bilgilendirme amaçlıdır. Kesin tutarlar için ekstreni esas al.</p>
     </div>
   </footer>
 
@@ -1537,13 +1599,20 @@
       const simOpt = simulateSixMonths(state.cards, state.budget, 'optimized');
 
       const totalMonthlyTaxLeak = plan.reduce((s, p) => s + p.taxAmount, 0);
-      const savingsVsMin = Math.max(0, simMin.totalInterestPaid - simOpt.totalInterestPaid);
+      const isUnderMin = state.budget + 1 < totalMin;
+      const savingsVsMin = isUnderMin ? 0 : Math.max(0, simMin.totalInterestPaid - simOpt.totalInterestPaid);
 
       document.getElementById('hero-total-debt').textContent = formatTL(totalDebt);
       document.getElementById('hero-card-count').textContent = `${state.cards.length} kayıtlı kart`;
       document.getElementById('hero-total-min').textContent = formatTL(totalMin);
       document.getElementById('hero-tax-leak').textContent = formatTL(totalMonthlyTaxLeak);
       document.getElementById('hero-six-month-savings').textContent = formatTL(savingsVsMin);
+      document.getElementById('hero-savings-basis').textContent = state.cards.length === 0
+        ? 'Kart ekleyince hesaplanır'
+        : isUnderMin
+          ? 'Bütçen asgari tutarların altında'
+          : `Her ay yalnızca asgari yerine ${formatTL(state.budget)} ayırırsan`;
+      document.getElementById('sample-notice').classList.toggle('hidden', !state.cards.some(isSampleCard));
 
       renderCardsList();
       renderActionPlan(plan);
@@ -1576,6 +1645,7 @@
               <div>
                 <div class="flex items-center gap-2">
                   <h4 class="text-sm font-bold text-[#002D72]">${escapeHtml(card.name)}</h4>
+                  ${isSampleCard(card) ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#002B72] text-white">Örnek</span>' : ''}
                   ${card.isCash ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-red-100 text-[#DC2626]">Nakit Avans</span>' : ''}
                 </div>
                 <p class="text-[11px] text-[#4A5E7A] mt-0.5">
@@ -1612,6 +1682,10 @@
       }
 
       const sorted = [...plan].sort((a, b) => b.effAkdi - a.effAkdi);
+      const dueLabel = item => {
+        const { date, isExact } = getPaymentDates(item)[0];
+        return `${item.isKmh ? 'Faiz günü' : 'En geç ödeme'}: <strong class="text-[#002B72]">${formatLongDate(date)}</strong> (${isExact ? 'ekstrenden' : 'tahmini'})`;
+      };
 
       container.innerHTML = sorted.map((item, index) => {
         const isPaidOff = item.remainingDebt <= 1;
@@ -1638,6 +1712,7 @@
                   <p class="text-[11px] text-[#4A5E7A]">
                     Akdi ${formatPercent(item.akdiRate)} → Vergili Gerçek Oran <strong class="text-[#DC2626]">${formatPercent(item.akdiRate * TAX_MULTIPLIER, 2)}</strong>
                   </p>
+                  <p class="text-xs text-[#4A5E7A] mt-0.5">${dueLabel(item)}</p>
                 </div>
               </div>
               ${badgeHtml}
@@ -1683,6 +1758,7 @@
         `<th class="py-2.5 px-3 font-bold text-[#002D72] whitespace-nowrap">${escapeHtml(c.name)}</th>`
       ).join('');
 
+      const paymentDates = Object.fromEntries(state.cards.map(c => [c.id, getPaymentDates(c)]));
       const rowsHtml = schedule.map(row => {
         const cardCells = row.payments.map(p => {
           if (p.paid <= 1 && p.remaining <= 1) {
@@ -1690,6 +1766,7 @@
           }
           return `
             <td class="py-2.5 px-3 whitespace-nowrap">
+              <div class="text-[11px] text-[#4A5E7A]">${formatShortDate(paymentDates[p.id][row.month - 1].date)}</div>
               <div class="font-bold text-[#0052A5]">${formatTL(p.paid)}</div>
               <div class="text-[10px] text-[#4A5E7A]">Kalan: ${formatTL(p.remaining)}</div>
             </td>
@@ -1736,20 +1813,21 @@
         btnInterest.className = 'px-3 py-1.5 rounded-lg font-bold transition-all bg-[#002D72] text-white shadow-sm whitespace-nowrap';
         btnDebt.className = 'px-3 py-1.5 rounded-lg font-bold transition-all text-[#4A5E7A] hover:text-[#002D72] whitespace-nowrap';
         titleEl.textContent = '6 Aylık Toplam Faiz + Vergi Yükü';
-        subtitleEl.textContent = 'Yalnızca asgari ödeme ile optimize plan arasındaki toplam faiz ve vergi farkı';
+        subtitleEl.textContent = 'Her ay yalnızca asgariyi ödersen ve planı uygularsan işleyen tahmini faiz ve vergi';
       } else {
         btnDebt.className = 'px-3 py-1.5 rounded-lg font-bold transition-all bg-[#002D72] text-white shadow-sm whitespace-nowrap';
         btnInterest.className = 'px-3 py-1.5 rounded-lg font-bold transition-all text-[#4A5E7A] hover:text-[#002D72] whitespace-nowrap';
         titleEl.textContent = '6 Aylık Borç Azalma Karşılaştırması';
-        subtitleEl.textContent = 'Yalnızca asgari ödeme ile optimize plan arasındaki kalan borç farkı';
+        subtitleEl.textContent = 'Her ay yalnızca asgariyi ödersen ve planı uygularsan kalan tahmini borç';
       }
 
       const simMin = simulateSixMonths(state.cards, state.budget, 'min');
+      const simEqual = simulateSixMonths(state.cards, state.budget, 'equal');
       const simOpt = simulateSixMonths(state.cards, state.budget, 'optimized');
-      renderProjectionChart(simMin, null, simOpt);
+      renderProjectionChart(simMin, simEqual, simOpt);
     }
 
-    function renderProjectionChart(simMin, _unused, simOpt) {
+    function renderProjectionChart(simMin, simEqual, simOpt) {
       const ctx = document.getElementById('projectionChart').getContext('2d');
       const isInterestMode = state.chartMode === 'interest';
 
@@ -1761,7 +1839,7 @@
         projectionChartInstance = new Chart(ctx, {
           type: 'bar',
           data: {
-            labels: ['Yalnızca Asgari Ödeme', 'Optimize Edilmiş Plan'],
+            labels: ['Yalnızca Asgari Ödeme', 'KartKalkanı Planı'],
             datasets: [{
               label: '6 Aylık Toplam Faiz + Vergi',
               data: [
@@ -1824,7 +1902,7 @@
                 pointRadius: 3
               },
               {
-                label: 'Optimize Edilmiş Plan',
+                label: 'KartKalkanı Planı',
                 data: simOpt.balances,
                 borderColor: '#0072CE',
                 backgroundColor: 'rgba(0, 114, 206, 0.14)',
@@ -1870,23 +1948,46 @@
         });
       }
 
-      const netSavings = Math.max(0, simMin.totalInterestPaid - simOpt.totalInterestPaid);
-
       document.getElementById('projection-summary').innerHTML = `
         <div class="p-3 rounded-xl bg-red-50/70 border border-red-100">
-          <span class="text-[#DC2626] font-semibold block">Yalnızca Asgari (6 Ay Faiz)</span>
+          <span class="text-[#DC2626] font-semibold block">Yalnızca asgariyi ödersen</span>
           <strong class="text-sm font-extrabold text-[#DC2626]">${formatTL(simMin.totalInterestPaid)}</strong>
         </div>
-        <div class="p-3 rounded-xl bg-[#E6EFFA] border border-[#D6E2F0]">
-          <span class="text-[#0052A5] font-semibold block">Optimize Edilmiş Plan (6 Ay Faiz)</span>
-          <strong class="text-sm font-extrabold text-[#002D72]">${formatTL(simOpt.totalInterestPaid)}</strong>
+        <div class="p-3 rounded-xl bg-[#F2F6FC] border border-[#D6E2F0]">
+          <span class="text-[#4A5E7A] font-semibold block">Bütçeni kartlara eşit bölersen</span>
+          <strong class="text-sm font-extrabold text-[#0D1B3E]">${formatTL(simEqual.totalInterestPaid)}</strong>
         </div>
-        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
-          <span class="text-[#0E9F6E] font-semibold block">Cebinizde Kalan Net Tasarruf</span>
-          <strong class="text-sm font-extrabold text-[#0E9F6E]">${formatTL(netSavings)}</strong>
+        <div class="p-3 rounded-xl bg-[#E6EFFA] border border-[#D6E2F0]">
+          <span class="text-[#002B72] font-semibold block">KartKalkanı planını uygularsan</span>
+          <strong class="text-sm font-extrabold text-[#002B72]">${formatTL(simOpt.totalInterestPaid)}</strong>
         </div>
       `;
+      document.getElementById('projection-explainer').textContent = explainInterestGap(simMin, simEqual, simOpt);
     }
+
+    // Asgariyle plan arasındaki fark iki ayrı nedenden oluşur: her ay daha fazla ödemek ve
+    // parayı kartlara plandaki sırayla dağıtmak. İkisi ayrı yazılır ki fark plana mal edilmesin.
+    function explainInterestGap(simMin, simEqual, simOpt) {
+      if (state.cards.length === 0) return '';
+      const totalMin = state.cards.reduce((s, c) => s + getMinPayment(c), 0);
+      if (state.budget + 1 < totalMin) {
+        return 'Bütçen bu ayki asgari tutarların altında. Eksik kalan kısma gecikme faizi işler, bu yüzden asgari ödemeyle karşılaştırma yapmıyoruz.';
+      }
+
+      const total = simMin.totalInterestPaid - simOpt.totalInterestPaid;
+      const fromOrder = simEqual.totalInterestPaid - simOpt.totalInterestPaid;
+      const fromPayingMore = total - fromOrder;
+      const estimateNote = 'Bu bir tahmindir, kazanç ya da borçtan kurtulma garantisi değildir.';
+      if (total <= 1) return `Bu bütçeyle yalnızca asgari ödemeye göre faiz farkı oluşmuyor. ${estimateNote}`;
+      if (fromOrder > 1 && fromPayingMore > 1) {
+        return `Asgari ödemeyle plan arasındaki fark ${formatTL(total)}. Bunun ${formatTL(fromPayingMore)} kadarı her ay daha fazla ödemenden, ${formatTL(fromOrder)} kadarı paranı plandaki sırayla dağıtmandan geliyor. ${estimateNote}`;
+      }
+      if (fromOrder < -1) {
+        return `Asgari ödemeyle plan arasındaki ${formatTL(total)} fark, her ay daha fazla ödemenden geliyor. Bu borçlarda aynı bütçeyi eşit bölmek tahminen ${formatTL(-fromOrder)} daha az faiz çıkarıyor. ${estimateNote}`;
+      }
+      return `Asgari ödemeyle plan arasındaki ${formatTL(total)} fark, her ay daha fazla ödemenden geliyor. ${estimateNote}`;
+    }
+
     // -------------------------------------------------------------------------
     // 6B. PDF RAPORU (yalnızca baskıda görünür, yalnızca plan açıkken oluşur)
     // -------------------------------------------------------------------------
@@ -2260,6 +2361,22 @@
       state.cards = JSON.parse(JSON.stringify(SAMPLE_CARDS));
     }
 
+    // Örnek kart düzenlendiyse artık kullanıcının kartıdır
+    function isSampleCard(card) {
+      return SAMPLE_CARDS.some(s => (
+        ['id', 'name', 'limit', 'debt', 'day'].every(key => s[key] === card[key])
+      ));
+    }
+
+    function startWithOwnCards() {
+      state.cards = state.cards.filter(c => !isSampleCard(c));
+      saveCards();
+      cancelEdit();
+      renderAll();
+      document.getElementById('card-form').scrollIntoView({ block: 'start' });
+      document.getElementById('input-card-name').focus({ preventScroll: true });
+    }
+
     function loadSampleCards() {
       state.cards = JSON.parse(JSON.stringify(SAMPLE_CARDS));
       state.budget = 145000;
@@ -2415,6 +2532,12 @@
       lucide.createIcons();
     }
 
+    // Bağlantıdan gelinen bilgi bölümünü açar; kaydırmayı tarayıcı yapar
+    function openInfo(id) {
+      const section = document.getElementById(id);
+      if (section && section.tagName === 'DETAILS') section.open = true;
+    }
+
     function escapeHtml(str) {
       return String(str)
         .replace(/&/g, '&amp;')
@@ -2427,6 +2550,7 @@
     // 9. INITIALIZATION
     // -------------------------------------------------------------------------
     window.addEventListener('DOMContentLoaded', () => {
+      openInfo(location.hash.slice(1));
       loadUnlockState();
       loadCards();
       syncCardDateFields();
