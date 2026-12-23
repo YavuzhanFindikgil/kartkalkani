@@ -95,6 +95,76 @@
       .border {
         border-color: #D6E2F0 !important;
       }
+
+      /* Arka planlar basılmayabilir: özet kutusunu beyaz zemin, koyu yazıyla bas */
+      .print-summary, .print-summary * {
+        background: #FFFFFF !important;
+        color: #0D1B3E !important;
+      }
+
+      /* İki sütunu alt alta diz ki plan sayfanın tam genişliğini kullansın */
+      .print-stack {
+        display: block !important;
+      }
+      .print-stack > * + * {
+        margin-top: 16px !important;
+      }
+      .print-grid-4 {
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+      }
+      .print-grid-4 > * {
+        padding: 8px !important;
+      }
+      .print-grid-4 .text-2xl {
+        font-size: 17px !important;
+        white-space: nowrap;
+      }
+      /* Ödeme planı yeni sayfadan başlasın, başlığı içeriğinden kopmasın */
+      .print-new-page {
+        break-before: page;
+        margin-top: 0 !important;
+      }
+      .print-chart {
+        height: 200px !important;
+      }
+      #cards-list .text-right {
+        white-space: nowrap;
+      }
+      #cards-list {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+      #cards-list > * {
+        margin: 0 !important;
+      }
+      #cards-list > *, #month1-plan-list > *, #six-month-schedule-container tr {
+        break-inside: avoid;
+      }
+
+      /* Takvim tablosu kırpılmasın */
+      #six-month-schedule-container {
+        overflow: visible !important;
+      }
+      #six-month-schedule-container table {
+        width: 100% !important;
+        font-size: 10px !important;
+      }
+      #six-month-schedule-container th, #six-month-schedule-container td {
+        padding: 6px 4px !important;
+        white-space: normal !important;
+      }
+      #six-month-schedule-container td:first-child, #six-month-schedule-container td > div:first-child {
+        white-space: nowrap !important;
+      }
+
+      /* Grafik ekrandaki genişliğiyle taşmasın */
+      #projectionChart {
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: contain;
+      }
     }
   </style>
 </head>
@@ -190,8 +260,8 @@
     <section id="tab-optimizer" class="space-y-6">
 
       <!-- Hero Summary Banner -->
-      <div class="bg-[#002D72] text-white rounded-2xl p-5 sm:p-6 shadow-lg border border-[#0052A5]/40 relative overflow-hidden">
-        <div class="absolute -right-16 -top-16 w-64 h-64 bg-[#0072CE]/25 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="bg-[#002D72] text-white rounded-2xl p-5 sm:p-6 shadow-lg border border-[#0052A5]/40 relative overflow-hidden print-summary print-break-avoid">
+        <div class="no-print absolute -right-16 -top-16 w-64 h-64 bg-[#0072CE]/25 rounded-full blur-3xl pointer-events-none"></div>
         <div class="relative z-10">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-5">
             <div>
@@ -206,7 +276,7 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 print-grid-4">
             <!-- Metric 1: Total Debt -->
             <div class="bg-white/10 rounded-xl p-4 border border-white/15">
               <p class="text-xs font-medium text-blue-100">Toplam Kart Borcu</p>
@@ -239,7 +309,7 @@
       </div>
 
       <!-- Main Grid: Left (Cards & Budget) + Right (Action Plan & Chart) -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start print-stack">
 
         <!-- LEFT COLUMN (5 cols): Budget + Card Manager -->
         <div class="lg:col-span-5 space-y-6">
@@ -264,20 +334,20 @@
                 <span class="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-bold text-[#4A5E7A]">TL</span>
               </div>
               <button onclick="setBudgetToMin()" title="Asgari Tutara Eşitle"
-                class="px-3.5 py-2.5 text-xs font-bold bg-[#E6EFFA] hover:bg-[#D6E2F0] text-[#002D72] rounded-xl transition-colors whitespace-nowrap">
+                class="no-print px-3.5 py-2.5 text-xs font-bold bg-[#E6EFFA] hover:bg-[#D6E2F0] text-[#002D72] rounded-xl transition-colors whitespace-nowrap">
                 Asgariye Eşitle
               </button>
             </div>
 
             <input type="range" id="budget-slider" min="0" max="400000" step="1000" value="145000"
-              oninput="handleBudgetChange(this.value)" class="w-full" />
+              oninput="handleBudgetChange(this.value)" class="w-full no-print" />
 
-            <div class="flex justify-between text-[11px] font-medium text-[#4A5E7A] mt-1.5">
+            <div class="no-print flex justify-between text-[11px] font-medium text-[#4A5E7A] mt-1.5">
               <span>0 TL</span>
               <span id="slider-min-marker" class="text-[#D97706] font-semibold">Asgari: 0 TL</span>
               <span id="slider-max-marker">Toplam: 0 TL</span>
             </div>
-            <p class="mt-3 text-[11px] text-[#4A5E7A] bg-[#F2F6FC] border border-[#D6E2F0] rounded-lg px-3 py-2 flex items-start gap-1.5 leading-relaxed">
+            <p class="no-print mt-3 text-[11px] text-[#4A5E7A] bg-[#F2F6FC] border border-[#D6E2F0] rounded-lg px-3 py-2 flex items-start gap-1.5 leading-relaxed">
               <i data-lucide="info" class="w-3.5 h-3.5 text-[#0072CE] shrink-0 mt-0.5"></i>
               <span>Yeni harcamalarınızı ayrı tutup yalnızca mevcut borçları eritmeye ayırabileceğiniz <strong>net aylık tutarı</strong> girin.</span>
             </p>
@@ -367,7 +437,7 @@
         </div>
 
         <!-- RIGHT COLUMN (7 cols): Exact Payment Action Plan + 6-Month Schedule + Chart -->
-        <div class="lg:col-span-7 space-y-6">
+        <div class="lg:col-span-7 space-y-6 print-new-page">
 
           <!-- Exact Payment Action Plan Card (Live Paywall + Dynamic Cloudflare Verification) -->
           <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-[#D6E2F0] relative overflow-hidden">
@@ -499,7 +569,7 @@
               </div>
             </div>
 
-            <div class="relative h-72 w-full">
+            <div class="relative h-72 w-full print-chart">
               <canvas id="projectionChart"></canvas>
             </div>
             <div id="projection-summary" class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4 pt-4 border-t border-[#E6EFFA] text-xs">
