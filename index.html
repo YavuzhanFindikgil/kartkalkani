@@ -1196,8 +1196,15 @@
 
     // KMH (ek hesap) kredi kartı değildir: aylık zorunlu ödeme faiz + vergidir.
     function getMinPayment(card, version = state.bracketVersion) {
-      if (card.isKmh) return card.debt * getEffectiveMonthlyRate(getTCMBRates(card.debt, true, version).akdi);
+      if (card.isKmh) return card.debt * getEffectiveMonthlyRate(getTierRates(card, version).akdi);
       return card.debt * getMinPaymentRate(card.limit);
+    }
+
+    function getTierRates(card, version) {
+      const cfg = TCMB_BRACKETS[version];
+      if (card.isCash || card.isKmh) return cfg.rates.cash;
+      if (card.debt < cfg.tier1Max) return cfg.rates.tier1;
+      return card.debt <= cfg.tier2Max ? cfg.rates.tier2 : cfg.rates.tier3;
     }
 
     function getTCMBRates(debt, isCash, version = state.bracketVersion) {
@@ -1212,129 +1219,240 @@
       return (akdiRatePercent / 100) * TAX_MULTIPLIER;
     }
 
+    // Bir ayın sonucu: faiz o ayın başındaki borcun dilimine göre, ödemeden sonra kalan
+    // borca işler. Asgarinin ödenmeyen kısmına gecikme faizi uygulanır.
+    function getMonthInterest(card, paid, version) {
+      const rates = getTierRates(card, version);
+      const remaining = Math.max(0, card.debt - paid);
+      const unpaidMin = Math.max(0, getMinPayment(card, version) - paid);
+      const akdiBase = Math.max(0, remaining - unpaidMin);
+      return (akdiBase * (rates.akdi / 100) + unpaidMin * (rates.gecikme / 100)) * TAX_MULTIPLIER;
+    }
+
+    // -------------------------------------------------------------------------
+    // 4A. PARANIN KARTLARA DAĞITIMI
+    // -------------------------------------------------------------------------
+    // Parayı hep o ayın en yüksek faizli borcuna yatırmak yetmez: başka bir kartı dilim
+    // sınırının altına indirmek, o kartın sonraki aylardaki faizini düşürür. Bu yüzden
+    // birkaç dağıtım 6 ay ileriye hesaplanır ve toplam faizi en düşük çıkan seçilir.
+    // Bütçe yettiği sürece her dağıtım önce bütün asgari ödemeleri karşılar.
+    const PLAN_MONTHS = 6;
+    const PLAN_BEAM_WIDTH = 2;
+    // Sınırın kuruşu kuruşuna altı hedeflenmez; yuvarlama veya küçük bir faiz farkı kartı
+    // yeniden üst dilime çıkarmasın.
+    const TIER_SAFETY_MARGIN = 0.01;
+    // Fark bundan küçükse sade sıra (önce en yüksek faiz) korunur.
+    const MIN_PLAN_GAIN = 1;
+
+    let lastPlan = { key: null, months: null };
+
+    function sumOf(values) {
+      return values.reduce((s, v) => s + v, 0);
+    }
+
+    // Asgarileri ayırır. Bütçe yetmiyorsa gecikme faizi en yüksek olandan başlar.
+    function allocateMinimums(cards, budget, version) {
+      const mins = cards.map(c => getMinPayment(c, version));
+      const totalMin = sumOf(mins);
+      if (budget >= totalMin) return { paid: mins, left: budget - totalMin };
+
+      const paid = cards.map(() => 0);
+      let left = budget;
+      cards
+        .map((c, idx) => ({ idx, rate: getTierRates(c, version).gecikme }))
+        .sort((a, b) => b.rate - a.rate)
+        .forEach(({ idx }) => {
+          paid[idx] = Math.min(mins[idx], left);
+          left -= paid[idx];
+        });
+      return { paid, left };
+    }
+
+    // Önce verilen hedefleri tamamlar, kalanı en yüksek faizli borçtan başlayarak dağıtır.
+    function allocateByRate(cards, budget, version, targets = []) {
+      const { paid, left } = allocateMinimums(cards, budget, version);
+      let rest = left;
+      const payUpTo = (idx, amount) => {
+        const extra = Math.min(rest, Math.max(0, amount - paid[idx]));
+        paid[idx] += extra;
+        rest -= extra;
+      };
+
+      targets.forEach(t => payUpTo(t.idx, t.amount));
+      cards
+        .map((c, idx) => ({ idx, debt: c.debt, rate: getTierRates(c, version).akdi }))
+        .sort((a, b) => b.rate - a.rate || b.debt - a.debt)
+        .forEach(({ idx, debt }) => payUpTo(idx, debt));
+      return paid;
+    }
+
+    // Asgariler ödendikten sonra kartlara yatan tutarları olabildiğince eşitler.
+    function allocateEvenly(cards, budget, version) {
+      const { paid, left } = allocateMinimums(cards, budget, version);
+      if (left <= 0) return paid;
+      let low = 0;
+      let high = budget;
+      const atLevel = level => cards.map((c, idx) => Math.min(c.debt, Math.max(paid[idx], level)));
+      for (let i = 0; i < 40; i++) {
+        const mid = (low + high) / 2;
+        if (sumOf(atLevel(mid)) > budget) high = mid;
+        else low = mid;
+      }
+      return atLevel(low);
+    }
+
+    // Bir kartı kapatan veya gelecek ay alt dilimden başlatan ödeme tutarları
+    function getPaymentTargets(cards, version) {
+      const cfg = TCMB_BRACKETS[version];
+      return cards.flatMap((c, idx) => {
+        if (c.debt <= 1) return [];
+        const targets = [{ idx, amount: c.debt }];
+        if (c.isCash || c.isKmh) return targets;
+        const growth = 1 + getEffectiveMonthlyRate(getTierRates(c, version).akdi);
+        [cfg.tier1Max, cfg.tier2Max].forEach(limit => {
+          const amount = c.debt - limit * (1 - TIER_SAFETY_MARGIN) / growth;
+          if (amount > 0) targets.push({ idx, amount });
+        });
+        return targets;
+      });
+    }
+
+    function getCandidateAllocations(cards, budget, version) {
+      const targets = getPaymentTargets(cards, version);
+      const candidates = [
+        allocateByRate(cards, budget, version),
+        allocateEvenly(cards, budget, version)
+      ];
+      targets.forEach(first => {
+        candidates.push(allocateByRate(cards, budget, version, [first]));
+        targets.forEach(second => {
+          if (second.idx !== first.idx) candidates.push(allocateByRate(cards, budget, version, [first, second]));
+        });
+      });
+
+      const seen = new Set();
+      return candidates.filter(paid => {
+        const key = paid.map(p => Math.round(p)).join('|');
+        return !seen.has(key) && seen.add(key);
+      });
+    }
+
+    function applyMonth(path, paid, version) {
+      let interest = path.interest;
+      const cards = path.cards.map((c, idx) => {
+        const added = getMonthInterest(c, paid[idx], version);
+        const debt = Math.max(0, c.debt - paid[idx]) + added;
+        interest += added;
+        return { ...c, debt: debt <= 1 ? 0 : debt };
+      });
+      return { cards, interest, months: [...path.months, paid] };
+    }
+
+    function finishPath(path, budget, version, allocate) {
+      let result = path;
+      while (result.months.length < PLAN_MONTHS) {
+        result = applyMonth(result, allocate(result.cards, budget, version), version);
+      }
+      return result;
+    }
+
+    // Altı ayın kart kart ödemeleri. Ekrandaki plan, takvim, grafik ve PDF buradan beslenir.
+    function planSixMonths(cards, monthlyBudget, version = state.bracketVersion) {
+      const budget = Math.max(0, monthlyBudget);
+      const active = cards.filter(c => c.debt > 1);
+      const key = JSON.stringify([version, budget, active.map(c => [c.debt, c.limit, !!c.isCash, !!c.isKmh])]);
+
+      if (lastPlan.key !== key) {
+        const start = { cards: active, interest: 0, months: [] };
+        const byRate = finishPath(start, budget, version, allocateByRate);
+        const evenly = finishPath(start, budget, version, allocateEvenly);
+        let best = evenly.interest < byRate.interest ? evenly : byRate;
+        let beam = [start];
+
+        for (let m = 0; m < PLAN_MONTHS && active.length > 1; m++) {
+          const next = beam.flatMap(path => (
+            getCandidateAllocations(path.cards, budget, version).map(paid => {
+              const step = applyMonth(path, paid, version);
+              return { step, end: finishPath(step, budget, version, allocateByRate) };
+            })
+          ));
+          next.sort((a, b) => a.end.interest - b.end.interest);
+          if (next[0].end.interest < best.interest) best = next[0].end;
+          beam = next.slice(0, PLAN_BEAM_WIDTH).map(x => x.step);
+        }
+
+        lastPlan = { key, months: byRate.interest - best.interest > MIN_PLAN_GAIN ? best.months : byRate.months };
+      }
+
+      return lastPlan.months.map(paid => {
+        let i = 0;
+        return cards.map(c => (c.debt > 1 ? paid[i++] : 0));
+      });
+    }
+
+    // Bu ayın kart kart ayrıntısı: altı aylık planın ilk ayı
     function computeOptimizedPlan(cards, totalBudget, version = state.bracketVersion) {
       const cfg = TCMB_BRACKETS[version];
-      let remainingBudget = Math.max(0, totalBudget);
+      const firstMonth = planSixMonths(cards, totalBudget, version)[0];
 
-      const items = cards.map(c => {
-        const minRate = getMinPaymentRate(c.limit);
-        const minPayment = getMinPayment(c, version);
+      return cards.map((c, idx) => {
         const rates = getTCMBRates(c.debt, c.isCash || c.isKmh, version);
-        const effAkdi = getEffectiveMonthlyRate(rates.akdi);
-        return {
+        const allocated = firstMonth[idx];
+        const item = {
           ...c,
-          minRate,
-          minPayment,
+          minRate: getMinPaymentRate(c.limit),
+          minPayment: getMinPayment(c, version),
           akdiRate: rates.akdi,
           gecikmeRate: rates.gecikme,
-          effAkdi,
+          effAkdi: getEffectiveMonthlyRate(rates.akdi),
           tierName: rates.tierName,
-          allocated: 0,
+          allocated,
+          remainingDebt: Math.max(0, c.debt - allocated),
+          totalInterestAndTax: getMonthInterest(c, allocated, version),
           cliffCrossed: null
         };
-      });
+        item.taxAmount = item.totalInterestAndTax * (TAX_MULTIPLIER - 1) / TAX_MULTIPLIER;
 
-      const totalMin = items.reduce((s, x) => s + x.minPayment, 0);
-      if (totalMin > 0) {
-        if (remainingBudget >= totalMin) {
-          items.forEach(item => {
-            item.allocated = item.minPayment;
-            remainingBudget -= item.minPayment;
-          });
-        } else {
-          const sortedForMin = [...items].sort((a, b) => b.gecikmeRate - a.gecikmeRate);
-          for (const item of sortedForMin) {
-            const pay = Math.min(item.minPayment, remainingBudget);
-            item.allocated = pay;
-            remainingBudget -= pay;
+        // Dilimi gelecek ayki borç belirler; bu yüzden işleyecek faiz de hesaba katılır.
+        const nextDebt = item.remainingDebt + item.totalInterestAndTax;
+        if (!item.isCash && !item.isKmh && nextDebt > 1) {
+          const nextRate = getTierRates({ ...c, debt: nextDebt }, version).akdi;
+          if (nextRate < item.akdiRate) {
+            const limit = nextDebt < cfg.tier1Max ? cfg.tier1Max : cfg.tier2Max;
+            item.cliffCrossed = `Gelecek ay ${formatTL(limit)} sınırının altında (${formatPercent(item.akdiRate)} → ${formatPercent(nextRate)})`;
           }
         }
-      }
-
-      const sortedForExtra = [...items].sort((a, b) => {
-        if (b.effAkdi !== a.effAkdi) return b.effAkdi - a.effAkdi;
-        return b.debt - a.debt;
+        return item;
       });
-
-      for (const item of sortedForExtra) {
-        if (remainingBudget <= 0) break;
-        const maxExtra = Math.max(0, item.debt - item.allocated);
-        const extra = Math.min(maxExtra, remainingBudget);
-        item.allocated += extra;
-        remainingBudget -= extra;
-      }
-
-      items.forEach(item => {
-        item.remainingDebt = Math.max(0, item.debt - item.allocated);
-        const unpaidMin = Math.max(0, item.minPayment - item.allocated);
-        const akdiBase = Math.max(0, item.remainingDebt - unpaidMin);
-
-        const rawAkdiInterest = akdiBase * (item.akdiRate / 100);
-        const rawGecikmeInterest = unpaidMin * (item.gecikmeRate / 100);
-        const totalRawInterest = rawAkdiInterest + rawGecikmeInterest;
-
-        item.taxAmount = totalRawInterest * 0.30;
-        item.totalInterestAndTax = totalRawInterest * TAX_MULTIPLIER;
-
-        if (!item.isCash && !item.isKmh) {
-          if (item.debt > cfg.tier2Max && item.remainingDebt <= cfg.tier2Max) {
-            item.cliffCrossed = `${formatTL(cfg.tier2Max)} sınırının altına indi (%4,08 → %3,58)!`;
-          } else if (item.debt >= cfg.tier1Max && item.remainingDebt < cfg.tier1Max && item.remainingDebt > 0) {
-            item.cliffCrossed = `${formatTL(cfg.tier1Max)} sınırının altına indi (%3,58 → %3,08)!`;
-          }
-        }
-      });
-
-      return items;
     }
 
     function computeSixMonthSchedule(cards, monthlyBudget, version = state.bracketVersion) {
       let simCards = cards.map(c => ({ ...c }));
-      const schedule = [];
 
-      for (let m = 1; m <= 6; m++) {
-        const startTotal = simCards.reduce((s, c) => s + c.debt, 0);
-        if (startTotal <= 1) {
-          schedule.push({
-            month: m,
-            payments: simCards.map(c => ({ id: c.id, name: c.name, paid: 0, remaining: 0 })),
-            totalPaid: 0,
-            totalInterest: 0,
-            endTotalDebt: 0
-          });
-          continue;
-        }
-
-        const plan = computeOptimizedPlan(simCards, monthlyBudget, version);
+      return planSixMonths(cards, monthlyBudget, version).map((paidByCard, i) => {
         const payments = [];
-        let totalPaid = 0;
         let totalInterest = 0;
 
         simCards = simCards.map((c, idx) => {
-          const p = plan[idx];
-          const paid = p ? p.allocated : 0;
-          const interestWithTax = p ? p.totalInterestAndTax : 0;
+          const paid = paidByCard[idx];
+          const interestWithTax = getMonthInterest(c, paid, version);
           const nextDebtRaw = Math.max(0, c.debt - paid) + interestWithTax;
           const nextDebt = nextDebtRaw <= 1 ? 0 : nextDebtRaw;
 
-          totalPaid += paid;
           totalInterest += interestWithTax;
           payments.push({ id: c.id, name: c.name, paid, remaining: nextDebt });
-
           return { ...c, debt: nextDebt };
         });
 
-        const endTotalDebt = simCards.reduce((s, c) => s + c.debt, 0);
-        schedule.push({
-          month: m,
+        const endTotalDebt = sumOf(simCards.map(c => c.debt));
+        return {
+          month: i + 1,
           payments,
-          totalPaid,
+          totalPaid: sumOf(paidByCard),
           totalInterest,
           endTotalDebt: endTotalDebt <= 1 ? 0 : endTotalDebt
-        });
-      }
-
-      return schedule;
+        };
+      });
     }
 
     function simulateSixMonths(cards, monthlyBudget, strategy) {
@@ -1342,6 +1460,7 @@
       const balances = [Math.round(simCards.reduce((s, c) => s + c.debt, 0))];
       const cumulativeInterest = [0];
       let totalInterestPaid = 0;
+      const planned = strategy === 'optimized' ? planSixMonths(cards, monthlyBudget, state.bracketVersion) : null;
 
       for (let m = 1; m <= 6; m++) {
         const totalDebt = simCards.reduce((s, c) => s + c.debt, 0);
@@ -1355,27 +1474,10 @@
         if (strategy === 'min') {
           allocations = simCards.map(c => getMinPayment(c));
         } else if (strategy === 'equal') {
-          let rem = monthlyBudget;
-          allocations = new Array(simCards.length).fill(0);
-          let guard = 0;
-          while (rem > 0.5 && guard < 10) {
-            const eligible = simCards
-              .map((c, idx) => ({ idx, room: Math.max(0, c.debt - allocations[idx]) }))
-              .filter(x => x.room > 0.5);
-            if (eligible.length === 0) break;
-            const share = rem / eligible.length;
-            let spent = 0;
-            eligible.forEach(x => {
-              const pay = Math.min(x.room, share);
-              allocations[x.idx] += pay;
-              spent += pay;
-            });
-            rem -= spent;
-            guard++;
-          }
+          // Asgarinin altında kalan bir bölüşüm gecikmeye düşürür, karşılaştırmaya girmez.
+          allocations = allocateEvenly(simCards, monthlyBudget, state.bracketVersion);
         } else {
-          const plan = computeOptimizedPlan(simCards, monthlyBudget, state.bracketVersion);
-          allocations = plan.map(p => p.allocated);
+          allocations = planned[m - 1];
         }
 
         simCards = simCards.map((c, idx) => {
@@ -1954,7 +2056,7 @@
           <strong class="text-sm font-extrabold text-[#DC2626]">${formatTL(simMin.totalInterestPaid)}</strong>
         </div>
         <div class="p-3 rounded-xl bg-[#F2F6FC] border border-[#D6E2F0]">
-          <span class="text-[#4A5E7A] font-semibold block">Bütçeni kartlara eşit bölersen</span>
+          <span class="text-[#4A5E7A] font-semibold block">Asgarileri öder, bütçeni eşit bölersen</span>
           <strong class="text-sm font-extrabold text-[#0D1B3E]">${formatTL(simEqual.totalInterestPaid)}</strong>
         </div>
         <div class="p-3 rounded-xl bg-[#E6EFFA] border border-[#D6E2F0]">
@@ -1966,7 +2068,7 @@
     }
 
     // Asgariyle plan arasındaki fark iki ayrı nedenden oluşur: her ay daha fazla ödemek ve
-    // parayı kartlara plandaki sırayla dağıtmak. İkisi ayrı yazılır ki fark plana mal edilmesin.
+    // parayı kartlara plandaki gibi dağıtmak. İkisi ayrı yazılır ki fark plana mal edilmesin.
     function explainInterestGap(simMin, simEqual, simOpt) {
       if (state.cards.length === 0) return '';
       const totalMin = state.cards.reduce((s, c) => s + getMinPayment(c), 0);
@@ -1980,10 +2082,7 @@
       const estimateNote = 'Bu bir tahmindir, kazanç ya da borçtan kurtulma garantisi değildir.';
       if (total <= 1) return `Bu bütçeyle yalnızca asgari ödemeye göre faiz farkı oluşmuyor. ${estimateNote}`;
       if (fromOrder > 1 && fromPayingMore > 1) {
-        return `Asgari ödemeyle plan arasındaki fark ${formatTL(total)}. Bunun ${formatTL(fromPayingMore)} kadarı her ay daha fazla ödemenden, ${formatTL(fromOrder)} kadarı paranı plandaki sırayla dağıtmandan geliyor. ${estimateNote}`;
-      }
-      if (fromOrder < -1) {
-        return `Asgari ödemeyle plan arasındaki ${formatTL(total)} fark, her ay daha fazla ödemenden geliyor. Bu borçlarda aynı bütçeyi eşit bölmek tahminen ${formatTL(-fromOrder)} daha az faiz çıkarıyor. ${estimateNote}`;
+        return `Asgari ödemeyle plan arasındaki fark ${formatTL(total)}. Bunun ${formatTL(fromPayingMore)} kadarı her ay daha fazla ödemenden, ${formatTL(fromOrder)} kadarı paranı plandaki gibi dağıtmandan geliyor. ${estimateNote}`;
       }
       return `Asgari ödemeyle plan arasındaki ${formatTL(total)} fark, her ay daha fazla ödemenden geliyor. ${estimateNote}`;
     }
@@ -2062,8 +2161,8 @@
       const cfg = TCMB_BRACKETS[state.bracketVersion];
       const totalMin = cards.reduce((s, c) => s + getMinPayment(c), 0);
       const isUnderMin = state.budget + 1 < totalMin;
-      // Paranın dağıtıldığı sırayla aynı: önce faizi yüksek olan; eşitlikte bütçe asgariye
-      // yetmiyorsa para ayrılan, yetiyorsa borcu yüksek olan
+      // Satırlar faizi yüksek olandan başlar; eşitlikte bütçe asgariye yetmiyorsa para
+      // ayrılan, yetiyorsa borcu yüksek olan önce gelir
       const plan = computeOptimizedPlan(cards, state.budget)
         .sort((a, b) => b.effAkdi - a.effAkdi || (isUnderMin ? b.allocated - a.allocated : b.debt - a.debt));
       const schedule = computeSixMonthSchedule(cards, state.budget);
@@ -2134,7 +2233,7 @@
 
         <section>
           <h2>Sıradaki ödemelerin</h2>
-          <p class="r-sub">Sıra, vergili faizi en yüksek borçtan başlar. Ödedikçe kutuyu işaretle.</p>
+          <p class="r-sub">Sıra, vergili faizi en yüksek borçtan başlar. Ek ödeme bazen bir kartı düşük faizli dilime indirmek içindir.</p>
           <table>
             <thead>
               <tr>
