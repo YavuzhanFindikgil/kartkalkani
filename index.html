@@ -349,7 +349,12 @@
 
               <label class="flex items-center gap-2 text-xs text-[#0D1B3E] cursor-pointer pt-1">
                 <input type="checkbox" id="input-card-cash" class="rounded border-[#D6E2F0] text-[#0052A5] focus:ring-[#0072CE]" />
-                <span>Nakit Avans / KMH borcu (Sabit %4,08 akdi faiz)</span>
+                <span>Nakit Avans borcu (Sabit %4,08 akdi faiz)</span>
+              </label>
+
+              <label class="flex items-center gap-2 text-xs text-[#0D1B3E] cursor-pointer">
+                <input type="checkbox" id="input-card-kmh" class="rounded border-[#D6E2F0] text-[#0052A5] focus:ring-[#0072CE]" />
+                <span>KMH / ek hesap borcu (aylık zorunlu ödeme: faiz + vergi)</span>
               </label>
 
               <button type="submit" id="btn-submit-card"
@@ -381,7 +386,8 @@
             </div>
 
             <!-- Action Plan + 6-Month Schedule Content Wrapper -->
-            <div id="action-plan-wrapper" class="relative min-h-[470px]">
+            <p class="text-xs text-[#4A5E7A] mb-2">Tahmini hesaplamadır. Ödeme yapmadan önce ekstrenizdeki tutarları esas alın.</p>
+        <div id="action-plan-wrapper" class="relative min-h-[470px]">
               <div id="action-plan-content" class="space-y-6 transition-all duration-300">
                 <!-- Month 1 Card-by-Card Plan -->
                 <div>
@@ -767,7 +773,7 @@
 
     const SAMPLE_CARDS = [
       { id: 'c1', name: 'Worldcard', limit: 240000, debt: 205000, day: 15, isCash: false },
-      { id: 'c2', name: 'Nakit Avans / KMH', limit: 120000, debt: 95000, day: 10, isCash: true },
+      { id: 'c2', name: 'Ek Hesap (KMH)', limit: 120000, debt: 95000, day: 10, isCash: false, isKmh: true },
       { id: 'c3', name: 'Maximum Card', limit: 45000, debt: 28000, day: 25, isCash: false }
     ];
 
@@ -830,6 +836,12 @@
       return 0.40;
     }
 
+    // KMH (ek hesap) kredi kartı değildir: aylık zorunlu ödeme faiz + vergidir.
+    function getMinPayment(card, version = state.bracketVersion) {
+      if (card.isKmh) return card.debt * getEffectiveMonthlyRate(getTCMBRates(card.debt, true, version).akdi);
+      return card.debt * getMinPaymentRate(card.limit);
+    }
+
     function getTCMBRates(debt, isCash, version = state.bracketVersion) {
       const cfg = TCMB_BRACKETS[version];
       if (isCash) return { ...cfg.rates.cash, tierName: 'Nakit Avans / KMH' };
@@ -848,8 +860,8 @@
 
       const items = cards.map(c => {
         const minRate = getMinPaymentRate(c.limit);
-        const minPayment = c.debt * minRate;
-        const rates = getTCMBRates(c.debt, c.isCash, version);
+        const minPayment = getMinPayment(c, version);
+        const rates = getTCMBRates(c.debt, c.isCash || c.isKmh, version);
         const effAkdi = getEffectiveMonthlyRate(rates.akdi);
         return {
           ...c,
@@ -906,7 +918,7 @@
         item.taxAmount = totalRawInterest * 0.30;
         item.totalInterestAndTax = totalRawInterest * TAX_MULTIPLIER;
 
-        if (!item.isCash) {
+        if (!item.isCash && !item.isKmh) {
           if (item.debt > cfg.tier2Max && item.remainingDebt <= cfg.tier2Max) {
             item.cliffCrossed = `${formatTL(cfg.tier2Max)} sınırının altına indi (%4,08 → %3,58)!`;
           } else if (item.debt >= cfg.tier1Max && item.remainingDebt < cfg.tier1Max && item.remainingDebt > 0) {
@@ -983,7 +995,7 @@
 
         let allocations = [];
         if (strategy === 'min') {
-          allocations = simCards.map(c => c.debt * getMinPaymentRate(c.limit));
+          allocations = simCards.map(c => getMinPayment(c));
         } else if (strategy === 'equal') {
           let rem = monthlyBudget;
           allocations = new Array(simCards.length).fill(0);
@@ -1010,9 +1022,9 @@
 
         simCards = simCards.map((c, idx) => {
           const pay = allocations[idx] || 0;
-          const minPay = c.debt * getMinPaymentRate(c.limit);
+          const minPay = getMinPayment(c);
           const remaining = Math.max(0, c.debt - pay);
-          const rates = getTCMBRates(c.debt, c.isCash, state.bracketVersion);
+          const rates = getTCMBRates(c.debt, c.isCash || c.isKmh, state.bracketVersion);
 
           const unpaidMin = Math.max(0, minPay - pay);
           const akdiBase = Math.max(0, remaining - unpaidMin);
@@ -1129,7 +1141,7 @@
     // -------------------------------------------------------------------------
     function renderAll() {
       const totalDebt = state.cards.reduce((s, c) => s + c.debt, 0);
-      const totalMin = state.cards.reduce((s, c) => s + (c.debt * getMinPaymentRate(c.limit)), 0);
+      const totalMin = state.cards.reduce((s, c) => s + getMinPayment(c), 0);
 
       const slider = document.getElementById('budget-slider');
       const maxSlider = Math.max(50000, Math.ceil(totalDebt / 10000) * 10000);
@@ -1187,7 +1199,7 @@
 
       container.innerHTML = state.cards.map(card => {
         const minRate = getMinPaymentRate(card.limit);
-        const rates = getTCMBRates(card.debt, card.isCash, state.bracketVersion);
+        const rates = getTCMBRates(card.debt, card.isCash || card.isKmh, state.bracketVersion);
         const effRate = rates.akdi * TAX_MULTIPLIER;
         const utilPct = Math.min(100, Math.round((card.debt / card.limit) * 100));
 
@@ -1200,7 +1212,7 @@
                   ${card.isCash ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-red-100 text-[#DC2626]">Nakit Avans</span>' : ''}
                 </div>
                 <p class="text-[11px] text-[#4A5E7A] mt-0.5">
-                  Limit: ${formatTL(card.limit)} • Asgari: %${minRate * 100} • Kesim: Ayın ${card.day}'i
+                  Limit: ${formatTL(card.limit)} • Asgari: ${card.isKmh ? 'aylık faiz + vergi' : '%' + minRate * 100} • Kesim: Ayın ${card.day}'i
                 </p>
               </div>
               <div class="text-right">
@@ -1608,7 +1620,7 @@
     }
 
     function setBudgetToMin() {
-      const totalMin = state.cards.reduce((s, c) => s + (c.debt * getMinPaymentRate(c.limit)), 0);
+      const totalMin = state.cards.reduce((s, c) => s + getMinPayment(c), 0);
       state.budget = Math.ceil(totalMin);
       renderAll();
       showToast('Bütçe asgari ödeme tutarına eşitlendi.', 'info');
@@ -1622,13 +1634,14 @@
       const debt = Math.max(0, parseFloat(document.getElementById('input-card-debt').value) || 0);
       const day = Math.min(31, Math.max(1, parseInt(document.getElementById('input-card-day').value, 10) || 15));
       const isCash = document.getElementById('input-card-cash').checked;
+      const isKmh = document.getElementById('input-card-kmh').checked;
 
       if (!name) return;
 
       if (editId) {
         const idx = state.cards.findIndex(c => c.id === editId);
         if (idx !== -1) {
-          state.cards[idx] = { id: editId, name, limit, debt, day, isCash };
+          state.cards[idx] = { id: editId, name, limit, debt, day, isCash, isKmh };
           showToast(`${name} güncellendi.`);
         }
         cancelEdit();
@@ -1639,7 +1652,8 @@
           limit,
           debt,
           day,
-          isCash
+          isCash,
+          isKmh
         });
         document.getElementById('card-form').reset();
         document.getElementById('input-card-day').value = 15;
@@ -1659,6 +1673,7 @@
       document.getElementById('input-card-debt').value = card.debt;
       document.getElementById('input-card-day').value = card.day;
       document.getElementById('input-card-cash').checked = !!card.isCash;
+      document.getElementById('input-card-kmh').checked = !!card.isKmh;
 
       document.getElementById('form-title').textContent = 'Kart Bilgilerini Güncelle';
       document.getElementById('btn-submit-card').innerHTML = `<i data-lucide="save" class="w-4 h-4"></i> Değişiklikleri Kaydet`;
