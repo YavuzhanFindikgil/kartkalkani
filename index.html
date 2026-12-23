@@ -166,6 +166,209 @@
         object-fit: contain;
       }
     }
+
+    /* Müşteriye giden PDF: ekrandan ayrı, yalnızca baskıda görünen rapor */
+    #pdf-report {
+      display: none;
+    }
+    @page {
+      size: A4;
+      margin: 12mm;
+    }
+    @media print {
+      body.has-report {
+        display: block !important;
+        min-height: 0 !important;
+      }
+      body.has-report > *:not(#pdf-report) {
+        display: none !important;
+      }
+      body.has-report > #pdf-report {
+        display: block;
+      }
+    }
+    #pdf-report {
+      color: #14233F;
+      padding: 0 2px; /* kenar çizgileri baskıda kırpılmasın */
+      font-size: 13px;
+      line-height: 1.45;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    #pdf-report svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    #pdf-report .r-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid #002B72;
+    }
+    #pdf-report .r-top svg {
+      width: 38px;
+      flex: none;
+    }
+    #pdf-report .r-brand {
+      flex: 1;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #002B72;
+    }
+    #pdf-report .r-meta {
+      text-align: right;
+      font-size: 11.5px;
+      color: #4A5B78;
+    }
+    #pdf-report h1 {
+      margin: 20px 0 4px;
+      font-size: 27px;
+      line-height: 1.15;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: #002B72;
+    }
+    #pdf-report .r-lead {
+      margin-bottom: 14px;
+      font-size: 15px;
+    }
+    #pdf-report section {
+      margin-top: 24px;
+    }
+    #pdf-report .r-keep, #pdf-report tr {
+      break-inside: avoid;
+    }
+    #pdf-report h2 {
+      font-size: 17px;
+      line-height: 1.25;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: #002B72;
+      break-after: avoid;
+    }
+    #pdf-report .r-sub {
+      margin: 2px 0 8px;
+      font-size: 12px;
+      color: #4A5B78;
+      break-after: avoid;
+    }
+    #pdf-report .r-alert {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border: 1.5px solid #B42318;
+      border-radius: 6px;
+      break-inside: avoid;
+    }
+    #pdf-report .r-alert strong {
+      color: #B42318;
+    }
+    #pdf-report table {
+      width: 100%;
+      border-collapse: collapse;
+      font-variant-numeric: tabular-nums;
+    }
+    #pdf-report th {
+      padding: 6px 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      text-align: right;
+      vertical-align: bottom;
+      color: #4A5B78;
+      border-bottom: 1px solid #002B72;
+    }
+    #pdf-report td {
+      padding: 9px 6px;
+      text-align: right;
+      vertical-align: top;
+      border-bottom: 1px solid #D5DEEC;
+    }
+    #pdf-report th.r-left, #pdf-report td.r-left {
+      text-align: left;
+      overflow-wrap: anywhere;
+    }
+    #pdf-report th:first-child, #pdf-report td:first-child {
+      padding-left: 0;
+    }
+    #pdf-report th:last-child, #pdf-report td:last-child {
+      padding-right: 0;
+    }
+    #pdf-report .r-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: #002B72;
+    }
+    #pdf-report .r-note {
+      font-size: 11.5px;
+      color: #4A5B78;
+    }
+    #pdf-report .r-num {
+      white-space: nowrap;
+    }
+    #pdf-report .r-pay {
+      font-size: 18px;
+      line-height: 1.2;
+      font-weight: 800;
+      color: #0053FA;
+      white-space: nowrap;
+    }
+    #pdf-report .r-order {
+      width: 22px;
+      font-size: 18px;
+      line-height: 1.2;
+      font-weight: 800;
+      color: #0053FA;
+    }
+    #pdf-report .r-box {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 1.5px solid #002B72;
+      border-radius: 3px;
+    }
+    #pdf-report .r-total td {
+      font-weight: 700;
+      color: #002B72;
+      border-bottom: 0;
+    }
+    #pdf-report .r-first-total td {
+      border-top: 1px solid #002B72;
+    }
+    #pdf-report .r-calendar {
+      table-layout: fixed;
+    }
+    #pdf-report .r-calendar td {
+      padding-top: 7px;
+      padding-bottom: 7px;
+    }
+    #pdf-report .r-calendar .r-total td {
+      padding-top: 5px;
+      padding-bottom: 5px;
+    }
+    #pdf-report .r-calendar th:first-child {
+      width: 21%;
+    }
+    #pdf-report .r-compare {
+      margin-top: 10px;
+    }
+    #pdf-report .r-tips {
+      margin-top: 6px;
+      padding-left: 16px;
+      list-style: disc;
+    }
+    #pdf-report .r-tips li {
+      margin-bottom: 4px;
+    }
+    #pdf-report .r-foot {
+      margin-top: 20px;
+      padding-top: 8px;
+      border-top: 1px solid #D5DEEC;
+      font-size: 11px;
+      color: #4A5B78;
+      break-inside: avoid;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-[#E6EFFA] selection:text-[#002D72]">
@@ -249,6 +452,9 @@
   </header>
 
   <!-- Toast Notification Container -->
+  <!-- PDF raporu: updateReport() doldurur -->
+  <div id="pdf-report"></div>
+
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 no-print"></div>
 
   <!-- Main Content Container -->
@@ -1153,6 +1359,7 @@
       } else {
         unlockedBadge.classList.add('hidden');
       }
+      updateReport();
     }
 
     async function handleUnlockSubmit(e) {
@@ -1591,6 +1798,277 @@
       `;
     }
     // -------------------------------------------------------------------------
+    // 6B. PDF RAPORU (yalnızca baskıda görünür, yalnızca plan açıkken oluşur)
+    // -------------------------------------------------------------------------
+    // Safari arka plan renklerini basmayabilir; renkli alanlar bu yüzden SVG ile çizilir.
+    const REPORT_LOGO = `
+      <svg viewBox="60 20 380 460" aria-hidden="true">
+        <path d="M250 26 L65 100 C58 235 78 400 250 473 Z" fill="#002B72"/>
+        <path d="M250 26 L435 100 C442 235 422 400 250 473 Z" fill="#0053FA"/>
+        <path d="M250 73 L104 131 C98 245 118 365 250 427 C382 365 402 245 396 131 Z" fill="#FFFFFF"/>
+        <rect x="147" y="160" width="206" height="153" rx="18" fill="#002B72"/>
+        <rect x="147" y="192" width="206" height="44" fill="#FFFFFF"/>
+        <rect x="147" y="202" width="206" height="26" fill="#0053FA"/>
+        <rect x="168" y="258" width="46" height="35" rx="10" fill="#FFFFFF"/>
+        <path d="M191 258 V293 M168 275 H214" stroke="#002B72" stroke-width="4"/>
+      </svg>`;
+
+    function formatAmount(amount) {
+      return formatTL(amount).replace(' TL', '');
+    }
+
+    function reportSummaryBand(metrics) {
+      const colWidth = 700 / metrics.length;
+      return `
+        <svg viewBox="0 0 700 84" font-family="Inter, system-ui, sans-serif" role="img" aria-label="Plan özeti">
+          <rect width="700" height="84" rx="8" fill="#002B72"/>
+          ${metrics.map((m, i) => `
+            ${i > 0 ? `<rect x="${i * colWidth}" y="18" width="1" height="48" fill="#FFFFFF" fill-opacity="0.3"/>` : ''}
+            <text x="${i * colWidth + 16}" y="32" font-size="11.5" fill="#FFFFFF">${m.label}</text>
+            <text x="${i * colWidth + 16}" y="60" font-size="${m.value.length > 12 ? 16 : 21}" font-weight="800" fill="#FFFFFF">${m.value}</text>
+          `).join('')}
+        </svg>`;
+    }
+
+    function reportDebtChart(balances) {
+      const max = Math.max(...balances, 1);
+      const slot = 700 / balances.length;
+      return `
+        <svg viewBox="0 0 700 160" font-family="Inter, system-ui, sans-serif" role="img" aria-label="Aylara göre kalan borç">
+          ${balances.map((value, i) => {
+            const height = value > 1 ? Math.max(2, (value / max) * 108) : 0;
+            const center = i * slot + slot / 2;
+            return `
+              <rect x="${center - 28}" y="${134 - height}" width="56" height="${height}" fill="${i === 0 ? '#002B72' : '#0053FA'}"/>
+              <text x="${center}" y="${127 - height}" text-anchor="middle" font-size="12" font-weight="700" fill="#14233F">${formatAmount(value)}</text>
+              <text x="${center}" y="152" text-anchor="middle" font-size="11" fill="#4A5B78">${i === 0 ? 'Bugün' : `${i}. ay sonu`}</text>`;
+          }).join('')}
+          <rect x="0" y="134" width="700" height="1" fill="#002B72"/>
+        </svg>`;
+    }
+
+    function reportCardNote(item) {
+      if (item.allocated + 1 < item.minPayment) {
+        return `Asgari tutarın ${formatTL(item.minPayment - item.allocated)} altında. Eksik kısma gecikme faizi işler.`;
+      }
+      if (item.remainingDebt <= 1) return 'Bu ödemeyle borcun kapanıyor.';
+      const extra = item.allocated - item.minPayment;
+      const minLabel = item.isKmh ? 'faiz ve vergi' : 'asgari';
+      if (extra < 5) return item.isKmh ? 'Bu ay yalnızca faiz ve vergisini öde.' : 'Bu ay asgari tutarı öde.';
+      return `${formatTL(item.minPayment)} ${minLabel} + ${formatTL(extra)} ek ödeme.`;
+    }
+
+    function updateReport() {
+      const report = document.getElementById('pdf-report');
+      const cards = state.cards.filter(c => c.debt > 1);
+      const isReady = state.isUnlocked && state.activeTab === 'optimizer' && cards.length > 0;
+      document.body.classList.toggle('has-report', isReady);
+      if (!isReady) {
+        report.innerHTML = '';
+        return;
+      }
+
+      const cfg = TCMB_BRACKETS[state.bracketVersion];
+      const totalMin = cards.reduce((s, c) => s + getMinPayment(c), 0);
+      const isUnderMin = state.budget + 1 < totalMin;
+      // Paranın dağıtıldığı sırayla aynı: önce faizi yüksek olan; eşitlikte bütçe asgariye
+      // yetmiyorsa para ayrılan, yetiyorsa borcu yüksek olan
+      const plan = computeOptimizedPlan(cards, state.budget)
+        .sort((a, b) => b.effAkdi - a.effAkdi || (isUnderMin ? b.allocated - a.allocated : b.debt - a.debt));
+      const schedule = computeSixMonthSchedule(cards, state.budget);
+      const paymentOf = (row, id) => row.payments.find(p => p.id === id);
+
+      const totalDebt = cards.reduce((s, c) => s + c.debt, 0);
+      const planInterest = schedule.reduce((s, r) => s + r.totalInterest, 0);
+      const minInterest = simulateSixMonths(cards, state.budget, 'min').totalInterestPaid;
+      const firstMonth = schedule[0];
+      const endDebt = schedule[5].endTotalDebt;
+      const closingMonth = (schedule.find(r => r.endTotalDebt <= 1) || {}).month;
+      const leftover = state.budget - firstMonth.totalPaid;
+      const today = new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
+
+      let lead;
+      if (closingMonth === 1) {
+        lead = `Bütçen borcunun tamamına yetiyor. Bu ay <strong>${formatTL(firstMonth.totalPaid)}</strong> ödediğinde, bu hesaba göre borcun kapanıyor.`;
+      } else if (closingMonth) {
+        lead = `Her ay <strong>${formatTL(state.budget)}</strong> ayırırsan, bu hesaba göre borcun <strong>${closingMonth}. ayda</strong> kapanıyor.`;
+      } else if (endDebt < totalDebt) {
+        lead = `Her ay <strong>${formatTL(state.budget)}</strong> ayırırsan, bu hesaba göre borcun 6 ay sonunda <strong>${formatTL(endDebt)}</strong> seviyesine iniyor.`;
+      } else {
+        lead = `Her ay <strong>${formatTL(state.budget)}</strong> bu borcu azaltmaya yetmiyor. Bu hesaba göre borcun 6 ay sonunda <strong>${formatTL(endDebt)}</strong> oluyor.`;
+      }
+
+      const alertHtml = isUnderMin ? `
+        <div class="r-alert">
+          <strong>Bütçen bu ayki zorunlu ödemelerin ${formatTL(totalMin - state.budget)} altında.</strong>
+          Eksik kalan kısma gecikme faizi işler. Bütçeni artıramıyorsan, son ödeme tarihinden önce bankanla yapılandırma seçeneklerini konuşabilirsin.
+        </div>` : '';
+
+      const comparisonHtml = !isUnderMin && minInterest - planInterest > 1 ? `
+        <p class="r-compare">
+          Bu planda 6 ayda işleyen tahmini faiz ve vergi <strong>${formatTL(planInterest)}</strong>. Yalnızca asgari tutarları ödeseydin <strong>${formatTL(minInterest)}</strong> olurdu.
+          Fark, her ay asgariden fazla ödediğin için oluşur; bir kazanç ya da garanti değildir.
+        </p>` : `
+        <p class="r-compare">Bu planda 6 ayda işleyen tahmini faiz ve vergi: <strong>${formatTL(planInterest)}</strong>.</p>`;
+
+      report.innerHTML = `
+        <div class="r-top">
+          ${REPORT_LOGO}
+          <div class="r-brand">KartKalkanı</div>
+          <div class="r-meta">Hazırlanma tarihi: ${today}<br>TCMB ${cfg.label} borç dilimleriyle hesaplandı</div>
+        </div>
+
+        <h1>6 Aylık Ödeme Planın</h1>
+        <p class="r-lead">${lead}</p>
+        ${reportSummaryBand([
+          { label: 'Bugünkü toplam borcun', value: formatTL(totalDebt) },
+          { label: 'Aylık bütçen', value: formatTL(state.budget) },
+          { label: 'Bu ayki zorunlu ödemen', value: formatTL(totalMin) },
+          closingMonth
+            ? { label: 'Plana göre bitiş', value: closingMonth === 1 ? 'Bu ay' : `${closingMonth}. ay` }
+            : { label: '6. ay sonunda kalan', value: formatTL(endDebt) }
+        ])}
+        ${alertHtml}
+
+        <section>
+          <h2>Bu ay ne ödeyeceksin?</h2>
+          <p class="r-sub">Sıra, vergili faizi en yüksek borçtan başlar. Ödedikçe kutuyu işaretle.</p>
+          <table>
+            <thead>
+              <tr>
+                <th></th>
+                <th class="r-left">Kart / hesap</th>
+                <th>Yatıracağın tutar</th>
+                <th>Ay sonunda kalan<br>(faiz dahil)</th>
+                <th>Ödedim</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${plan.map((item, i) => `
+                <tr>
+                  <td class="r-left r-order">${i + 1}</td>
+                  <td class="r-left">
+                    <div class="r-name">${escapeHtml(item.name)}</div>
+                    <div class="r-note">${reportCardNote(item)}</div>
+                  </td>
+                  <td class="r-pay">${formatTL(item.allocated)}</td>
+                  <td class="r-num">${formatTL(paymentOf(firstMonth, item.id).remaining)}</td>
+                  <td><span class="r-box"></span></td>
+                </tr>`).join('')}
+              <tr class="r-total r-first-total">
+                <td></td>
+                <td class="r-left">Bu ay toplam</td>
+                <td class="r-num">${formatTL(firstMonth.totalPaid)}</td>
+                <td class="r-num">${formatTL(firstMonth.endTotalDebt)}</td>
+                <td></td>
+              </tr>
+            </tbody>
+          </table>
+          ${leftover > 1 ? `<p class="r-note">Bu ay bütçenden ${formatTL(leftover)} artıyor.</p>` : ''}
+        </section>
+
+        <section class="${plan.length <= 8 ? 'r-keep' : ''}">
+          <h2>6 aylık ödeme takvimin</h2>
+          <p class="r-sub">Kalın tutar o ay yatıracağın, altındaki ay sonunda faizle birlikte kalan borç. Tutarlar TL.</p>
+          <table class="r-calendar">
+            <thead>
+              <tr>
+                <th class="r-left">Kart / hesap</th>
+                ${schedule.map(r => `<th>${r.month === 1 ? 'Bu ay' : `${r.month}. ay`}</th>`).join('')}
+              </tr>
+            </thead>
+            <tbody>
+              ${plan.map(item => `
+                <tr>
+                  <td class="r-left"><strong>${escapeHtml(item.name)}</strong></td>
+                  ${schedule.map(r => {
+                    const p = paymentOf(r, item.id);
+                    if (p.paid <= 1 && p.remaining <= 1) return '<td class="r-note">Kapandı</td>';
+                    return `<td class="r-num"><strong>${formatAmount(p.paid)}</strong><div class="r-note">${p.remaining <= 1 ? 'Kapanıyor' : formatAmount(p.remaining)}</div></td>`;
+                  }).join('')}
+                </tr>`).join('')}
+              <tr class="r-total r-first-total">
+                <td class="r-left">Toplam ödeme</td>
+                ${schedule.map(r => `<td class="r-num">${formatAmount(r.totalPaid)}</td>`).join('')}
+              </tr>
+              <tr class="r-total">
+                <td class="r-left">İşleyen faiz + vergi</td>
+                ${schedule.map(r => `<td class="r-num">${formatAmount(r.totalInterest)}</td>`).join('')}
+              </tr>
+              <tr class="r-total">
+                <td class="r-left">Kalan toplam borç</td>
+                ${schedule.map(r => `<td class="r-num">${formatAmount(r.endTotalDebt)}</td>`).join('')}
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="r-keep">
+          <h2>Borcun ay ay nasıl değişiyor?</h2>
+          <p class="r-sub">Her ay sonunda kalan toplam borç, TL.</p>
+          ${reportDebtChart([totalDebt, ...schedule.map(r => r.endTotalDebt)])}
+          ${comparisonHtml}
+        </section>
+
+        <section class="${plan.length <= 8 ? 'r-keep' : ''}">
+          <h2>Hesapta kullandığımız bilgiler</h2>
+          <p class="r-sub">Ekstrenle karşılaştır. Farklı bir şey görürsen sitede düzeltip planını yeniden al.</p>
+          <table>
+            <thead>
+              <tr>
+                <th class="r-left">Kart / hesap</th>
+                <th>Borç</th>
+                <th>Limit</th>
+                <th>Hesap kesimi</th>
+                <th>Zorunlu ödeme</th>
+                <th>Aylık faiz</th>
+                <th>Vergiyle birlikte</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${plan.map(item => `
+                <tr>
+                  <td class="r-left"><strong>${escapeHtml(item.name)}</strong></td>
+                  <td class="r-num">${formatTL(item.debt)}</td>
+                  <td class="r-num">${formatTL(item.limit)}</td>
+                  <td class="r-num">Ayın ${Number(item.day)}. günü</td>
+                  <td class="r-num">${item.isKmh ? 'Faiz + vergi' : `Borcun ${formatPercent(item.minRate * 100, 0)}'${item.minRate === 0.4 ? 'ı' : item.minRate === 0.3 ? 'u' : 'si'}`}</td>
+                  <td class="r-num">${formatPercent(item.akdiRate)}</td>
+                  <td class="r-num">${formatPercent(item.akdiRate * TAX_MULTIPLIER)}</td>
+                </tr>`).join('')}
+            </tbody>
+          </table>
+        </section>
+
+        <section class="r-keep">
+          <h2>Planı kullanırken</h2>
+          <ul class="r-tips">
+            <li>Ödemeden önce ekstrendeki borca, asgari tutara ve son ödeme tarihine bak. Ekstren farklıysa ekstreni esas al.</li>
+            <li>Plan, bu kartlarla yeni harcama yapmadığını varsayar. Yeni harcama ve ileri tarihli taksitler tutarları değiştirir.</li>
+            <li>Faizler, TCMB'nin açıkladığı aylık azami oranlardır; bankan daha düşük oran uygulayabilir. Faize %15 KKDF ve %15 BSMV ekledik.</li>
+            ${state.bracketVersion === 'dec2026' ? `<li>1 Ocak 2027'de faizi belirleyen borç sınırları 30.000 ve 180.000 TL'den 40.000 ve 200.000 TL'ye çıkıyor. Bu plan aralık sınırlarıyla hesaplandı; ocak ayında sitede "Ocak 2027"yi seçip yenile.</li>` : ''}
+            <li>Her ay borçlarını güncelleyip planını yeniden alman, tutarları gerçeğe yakın tutar.</li>
+          </ul>
+        </section>
+
+        <p class="r-foot">
+          KartKalkanı · @kartkalkani.tr · yavuzhanfindikgil.github.io/kartkalkani<br>
+          Bu plan, girdiğin bilgilere dayanan tahmini bir hesaplamadır. Yatırım, hukuk veya finansal danışmanlık yerine geçmez; borcun belirli bir tarihte biteceğini garanti etmez.
+        </p>`;
+    }
+
+    // PDF'in dosya adı sayfa başlığından gelir
+    const PAGE_TITLE = document.title;
+    window.addEventListener('beforeprint', () => {
+      if (document.body.classList.contains('has-report')) {
+        document.title = `KartKalkanı 6 Aylık Ödeme Planı ${new Date().toLocaleDateString('tr-TR')}`;
+      }
+    });
+    window.addEventListener('afterprint', () => {
+      document.title = PAGE_TITLE;
+    });
+
+    // -------------------------------------------------------------------------
     // 7. MODULE 2: PEŞİN vs TAKSİT + PPF ARBITRAGE CALCULATOR
     // -------------------------------------------------------------------------
     function calculatePPF() {
@@ -1803,6 +2281,7 @@
         }
       });
       if (tabName === 'ppf') calculatePPF();
+      updateReport();
       lucide.createIcons();
     }
 
