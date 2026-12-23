@@ -2009,7 +2009,7 @@
       const hasKmh = plan.some(item => item.isKmh);
       const dateNote = [
         plan.some(item => !item.isKmh) ? `Kartlarda en geç ödeme için hesap kesiminden ${MIN_DAYS_TO_DUE} gün sonrasını yazdık; bu, yasadaki en kısa süre. Bankan daha geç bir tarih verebilir.` : '',
-        hasKmh ? 'Ek hesapta (KMH) tarih, girdiğin faiz günüdür.' : ''
+        hasKmh ? 'Ek hesapta (KMH) siteye girdiğin günü yazdık; faizin hangi gün çekildiğini bankandan kontrol et.' : ''
       ].filter(Boolean).join(' ');
 
       report.innerHTML = `
@@ -2057,7 +2057,7 @@
                   <td class="r-num">${item.isKmh ? '<span class="r-note">Geçerli değil</span>' : formatLongDate(paymentDates[item.id][0].cutoff)}</td>
                   <td class="r-num">
                     <div class="r-date">${formatLongDate(paymentDates[item.id][0].date)}</div>
-                    <div class="r-note">${paymentDates[item.id][0].date.toLocaleDateString('tr-TR', { weekday: 'long' })}, ${item.isKmh ? 'faiz günü' : paymentDates[item.id][0].isExact ? 'ekstrenden' : 'tahmini'}</div>
+                    <div class="r-note">${paymentDates[item.id][0].date.toLocaleDateString('tr-TR', { weekday: 'long' })}, ${paymentDates[item.id][0].isExact ? 'ekstrenden' : 'tahmini'}</div>
                   </td>
                   <td class="r-pay">${formatTL(item.allocated)}</td>
                   <td class="r-num">${formatTL(paymentOf(firstMonth, item.id).remaining)}</td>
