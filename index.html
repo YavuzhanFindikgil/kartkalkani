@@ -2054,10 +2054,10 @@
                     <div class="r-name">${escapeHtml(item.name)}</div>
                     <div class="r-note">${reportCardNote(item)}</div>
                   </td>
-                  <td class="r-num">${item.isKmh ? '–' : formatLongDate(paymentDates[item.id][0].cutoff)}</td>
+                  <td class="r-num">${item.isKmh ? '<span class="r-note">Geçerli değil</span>' : formatLongDate(paymentDates[item.id][0].cutoff)}</td>
                   <td class="r-num">
                     <div class="r-date">${formatLongDate(paymentDates[item.id][0].date)}</div>
-                    <div class="r-note">${paymentDates[item.id][0].date.toLocaleDateString('tr-TR', { weekday: 'long' })}, ${paymentDates[item.id][0].isExact ? 'ekstrenden' : 'tahmini'}</div>
+                    <div class="r-note">${paymentDates[item.id][0].date.toLocaleDateString('tr-TR', { weekday: 'long' })}, ${item.isKmh ? 'faiz günü' : paymentDates[item.id][0].isExact ? 'ekstrenden' : 'tahmini'}</div>
                   </td>
                   <td class="r-pay">${formatTL(item.allocated)}</td>
                   <td class="r-num">${formatTL(paymentOf(firstMonth, item.id).remaining)}</td>
