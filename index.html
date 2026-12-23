@@ -314,6 +314,19 @@
       color: #0053FA;
       white-space: nowrap;
     }
+    #pdf-report .r-date {
+      font-size: 14px;
+      font-weight: 700;
+      color: #14233F;
+    }
+    #pdf-report .r-celldate {
+      font-size: 11.5px;
+      color: #0053FA;
+    }
+    #pdf-report .r-datenote {
+      margin-top: 8px;
+      font-size: 12px;
+    }
     #pdf-report .r-order {
       width: 22px;
       font-size: 18px;
@@ -604,8 +617,8 @@
                     class="w-full px-3 py-2 text-sm bg-white border border-[#D6E2F0] rounded-lg focus:ring-2 focus:ring-[#0072CE] outline-none text-[#0D1B3E]" />
                 </div>
                 <div>
-                  <label class="block text-[11px] font-semibold text-[#4A5E7A] mb-1">Hesap Kesim Günü (1-31)</label>
-                  <input type="number" id="input-card-day" min="1" max="31" value="15" required
+                  <label id="label-card-day" for="input-card-day" class="block text-[11px] font-semibold text-[#4A5E7A] mb-1">Hesap Kesim Günü (1-31)</label>
+                  <input type="number" id="input-card-day" min="1" max="31" required placeholder="Örn: 15"
                     class="w-full px-3 py-2 text-sm bg-white border border-[#D6E2F0] rounded-lg focus:ring-2 focus:ring-[#0072CE] outline-none text-[#0D1B3E]" />
                 </div>
               </div>
@@ -623,13 +636,20 @@
                 </div>
               </div>
 
+              <div id="due-date-field">
+                <label for="input-card-due" class="block text-[11px] font-semibold text-[#4A5E7A] mb-1">Ekstrenizdeki Son Ödeme Tarihi (isteğe bağlı)</label>
+                <input type="date" id="input-card-due"
+                  class="w-full px-3 py-2 text-sm bg-white border border-[#D6E2F0] rounded-lg focus:ring-2 focus:ring-[#0072CE] outline-none text-[#0D1B3E]" />
+                <p class="text-[11px] text-[#4A5E7A] mt-1">Boş bırakırsanız PDF'teki tarih, kesim gününden 10 gün sonrası olarak tahmin edilir.</p>
+              </div>
+
               <label class="flex items-center gap-2 text-xs text-[#0D1B3E] cursor-pointer pt-1">
                 <input type="checkbox" id="input-card-cash" class="rounded border-[#D6E2F0] text-[#0052A5] focus:ring-[#0072CE]" />
                 <span>Nakit Avans borcu (Sabit %4,08 akdi faiz)</span>
               </label>
 
               <label class="flex items-center gap-2 text-xs text-[#0D1B3E] cursor-pointer">
-                <input type="checkbox" id="input-card-kmh" class="rounded border-[#D6E2F0] text-[#0052A5] focus:ring-[#0072CE]" />
+                <input type="checkbox" id="input-card-kmh" onchange="syncCardDateFields()" class="rounded border-[#D6E2F0] text-[#0052A5] focus:ring-[#0072CE]" />
                 <span>KMH / ek hesap borcu (aylık zorunlu ödeme: faiz + vergi)</span>
               </label>
 
@@ -1319,6 +1339,71 @@
     }
 
     // -------------------------------------------------------------------------
+    // 4B. ÖDEME TARİHLERİ
+    // -------------------------------------------------------------------------
+    // 5464 sayılı Kanun m. 26: kesim ile son ödeme tarihi arası 10 günden az olamaz.
+    // Tahminde bu en kısa süre kullanılır ve tatile gelen tarih ileri alınmaz; böylece
+    // tahmin bankanın tarihinden geç kalmaz.
+    const MIN_DAYS_TO_DUE = 10;
+    const MAX_DUE_DATE_AHEAD = 45;
+
+    function startOfDay(date) {
+      return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    }
+
+    function addDays(date, days) {
+      return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
+    }
+
+    function toDateInputValue(date) {
+      const pad = n => String(n).padStart(2, '0');
+      return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+    }
+
+    function formatShortDate(date) {
+      return date.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' });
+    }
+
+    // Kullanıcının ekstreden girdiği tarih; geçmişte kaldıysa veya çok ilerideyse yok sayılır
+    function getEnteredDueDate(card, now = new Date()) {
+      const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(card.dueDate || '');
+      if (!match) return null;
+      const today = startOfDay(now);
+      const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+      return date >= today && date <= addDays(today, MAX_DUE_DATE_AHEAD) ? date : null;
+    }
+
+    // Bugünden (bugün dahil) sonraki 6 ödeme tarihi. isExact: tarih ekstreden girilmiş.
+    function getPaymentDates(card, now = new Date()) {
+      const today = startOfDay(now);
+      const estimate = offset => {
+        const year = today.getFullYear();
+        const month = today.getMonth() + offset;
+        // Kesim günü 29-31 ise kısa aylarda ayın son günü
+        const day = Math.min(card.day, new Date(year, month + 1, 0).getDate());
+        return addDays(new Date(year, month, day), card.isKmh ? 0 : MIN_DAYS_TO_DUE);
+      };
+
+      const entered = card.isKmh ? null : getEnteredDueDate(card, now);
+      let first = -2;
+      if (entered) {
+        // Girilen tarihin ait olduğu dönem: tahmini en yakın olan
+        const distance = offset => Math.abs(estimate(offset) - entered);
+        for (let offset = -1; offset <= 3; offset++) {
+          if (distance(offset) < distance(first)) first = offset;
+        }
+      } else {
+        while (estimate(first) < today) first++;
+      }
+
+      return Array.from({ length: 6 }, (_, i) => (
+        i === 0 && entered
+          ? { date: entered, isExact: true }
+          : { date: estimate(first + i), isExact: false }
+      ));
+    }
+
+    // -------------------------------------------------------------------------
     // 5. PAYWALL & DYNAMIC CLOUDFLARE WORKER VERIFICATION
     // -------------------------------------------------------------------------
     function loadUnlockState() {
@@ -1489,7 +1574,7 @@
                   ${card.isCash ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-red-100 text-[#DC2626]">Nakit Avans</span>' : ''}
                 </div>
                 <p class="text-[11px] text-[#4A5E7A] mt-0.5">
-                  Limit: ${formatTL(card.limit)} • Asgari: ${card.isKmh ? 'aylık faiz + vergi' : '%' + minRate * 100} • Kesim: Ayın ${card.day}'i
+                  Limit: ${formatTL(card.limit)} • Asgari: ${card.isKmh ? 'aylık faiz + vergi' : '%' + minRate * 100} • ${card.isKmh ? 'Faiz günü' : 'Kesim'}: Ayın ${Number(card.day)}. günü${!card.isKmh && getEnteredDueDate(card) ? ` • Son ödeme: ${formatShortDate(getEnteredDueDate(card))}` : ''}
                 </p>
               </div>
               <div class="text-right">
@@ -1849,12 +1934,12 @@
 
     function reportCardNote(item) {
       if (item.allocated + 1 < item.minPayment) {
-        return `Asgari tutarın ${formatTL(item.minPayment - item.allocated)} altında. Eksik kısma gecikme faizi işler.`;
+        return `Asgari tutarın ${formatTL(item.minPayment - item.allocated)} altında, gecikme faizi işler.`;
       }
       if (item.remainingDebt <= 1) return 'Bu ödemeyle borcun kapanıyor.';
       const extra = item.allocated - item.minPayment;
       const minLabel = item.isKmh ? 'faiz ve vergi' : 'asgari';
-      if (extra < 5) return item.isKmh ? 'Bu ay yalnızca faiz ve vergisini öde.' : 'Bu ay asgari tutarı öde.';
+      if (extra < 5) return item.isKmh ? 'Bu dönem yalnızca faiz ve vergisini öde.' : 'Bu dönem asgari tutarı öde.';
       return `${formatTL(item.minPayment)} ${minLabel} + ${formatTL(extra)} ek ödeme.`;
     }
 
@@ -1887,9 +1972,14 @@
       const leftover = state.budget - firstMonth.totalPaid;
       const today = new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
 
+      const paymentDates = Object.fromEntries(plan.map(item => [item.id, getPaymentDates(item)]));
+      const closingLabel = closingMonth && new Date(Math.max(
+        ...schedule[closingMonth - 1].payments.filter(p => p.paid > 1).map(p => paymentDates[p.id][closingMonth - 1].date)
+      )).toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' });
+
       let lead;
       if (closingMonth === 1) {
-        lead = `Bütçen borcunun tamamına yetiyor. Bu ay <strong>${formatTL(firstMonth.totalPaid)}</strong> ödediğinde, bu hesaba göre borcun kapanıyor.`;
+        lead = `Bütçen borcunun tamamına yetiyor. Sıradaki ödemende <strong>${formatTL(firstMonth.totalPaid)}</strong> yatırdığında, bu hesaba göre borcun kapanıyor.`;
       } else if (closingMonth) {
         lead = `Her ay <strong>${formatTL(state.budget)}</strong> ayırırsan, bu hesaba göre borcun <strong>${closingMonth}. ayda</strong> kapanıyor.`;
       } else if (endDebt < totalDebt) {
@@ -1900,7 +1990,7 @@
 
       const alertHtml = isUnderMin ? `
         <div class="r-alert">
-          <strong>Bütçen bu ayki zorunlu ödemelerin ${formatTL(totalMin - state.budget)} altında.</strong>
+          <strong>Bütçen sıradaki zorunlu ödemelerin ${formatTL(totalMin - state.budget)} altında.</strong>
           Eksik kalan kısma gecikme faizi işler. Bütçeni artıramıyorsan, son ödeme tarihinden önce bankanla yapılandırma seçeneklerini konuşabilirsin.
         </div>` : '';
 
@@ -1910,6 +2000,12 @@
           Fark, her ay asgariden fazla ödediğin için oluşur; bir kazanç ya da garanti değildir.
         </p>` : `
         <p class="r-compare">Bu planda 6 ayda işleyen tahmini faiz ve vergi: <strong>${formatTL(planInterest)}</strong>.</p>`;
+
+      const hasKmh = plan.some(item => item.isKmh);
+      const dateNote = [
+        plan.some(item => !item.isKmh) ? `Kartlarda hesap kesim gününden ${MIN_DAYS_TO_DUE} gün sonrasını yazdık; bu, yasadaki en kısa süre. Bankan daha geç bir tarih verebilir.` : '',
+        hasKmh ? 'Ek hesapta (KMH) girdiğin günü, bankanın faizi tahsil ettiği gün saydık.' : ''
+      ].filter(Boolean).join(' ');
 
       report.innerHTML = `
         <div class="r-top">
@@ -1923,23 +2019,24 @@
         ${reportSummaryBand([
           { label: 'Bugünkü toplam borcun', value: formatTL(totalDebt) },
           { label: 'Aylık bütçen', value: formatTL(state.budget) },
-          { label: 'Bu ayki zorunlu ödemen', value: formatTL(totalMin) },
+          { label: 'Sıradaki zorunlu ödemen', value: formatTL(totalMin) },
           closingMonth
-            ? { label: 'Plana göre bitiş', value: closingMonth === 1 ? 'Bu ay' : `${closingMonth}. ay` }
+            ? { label: 'Plana göre bitiş', value: closingLabel }
             : { label: '6. ay sonunda kalan', value: formatTL(endDebt) }
         ])}
         ${alertHtml}
 
         <section>
-          <h2>Bu ay ne ödeyeceksin?</h2>
+          <h2>Sıradaki ödemelerin</h2>
           <p class="r-sub">Sıra, vergili faizi en yüksek borçtan başlar. Ödedikçe kutuyu işaretle.</p>
           <table>
             <thead>
               <tr>
                 <th></th>
                 <th class="r-left">Kart / hesap</th>
+                <th>Son ödeme</th>
                 <th>Yatıracağın tutar</th>
-                <th>Ay sonunda kalan<br>(faiz dahil)</th>
+                <th>Sonra kalan<br>(faiz dahil)</th>
                 <th>Ödedim</th>
               </tr>
             </thead>
@@ -1951,30 +2048,36 @@
                     <div class="r-name">${escapeHtml(item.name)}</div>
                     <div class="r-note">${reportCardNote(item)}</div>
                   </td>
+                  <td class="r-num">
+                    <div class="r-date">${paymentDates[item.id][0].date.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })}</div>
+                    <div class="r-note">${paymentDates[item.id][0].date.toLocaleDateString('tr-TR', { weekday: 'long' })}, ${paymentDates[item.id][0].isExact ? 'ekstrenden' : 'tahmini'}</div>
+                  </td>
                   <td class="r-pay">${formatTL(item.allocated)}</td>
                   <td class="r-num">${formatTL(paymentOf(firstMonth, item.id).remaining)}</td>
                   <td><span class="r-box"></span></td>
                 </tr>`).join('')}
               <tr class="r-total r-first-total">
                 <td></td>
-                <td class="r-left">Bu ay toplam</td>
+                <td class="r-left">Toplam</td>
+                <td></td>
                 <td class="r-num">${formatTL(firstMonth.totalPaid)}</td>
                 <td class="r-num">${formatTL(firstMonth.endTotalDebt)}</td>
                 <td></td>
               </tr>
             </tbody>
           </table>
-          ${leftover > 1 ? `<p class="r-note">Bu ay bütçenden ${formatTL(leftover)} artıyor.</p>` : ''}
+          ${leftover > 1 ? `<p class="r-note">Bu ödemelerden sonra bütçenden ${formatTL(leftover)} artıyor.</p>` : ''}
+          <p class="r-datenote"><strong>Tahmini tarihleri ekstrenden kontrol et.</strong> ${dateNote}</p>
         </section>
 
         <section class="${plan.length <= 8 ? 'r-keep' : ''}">
           <h2>6 aylık ödeme takvimin</h2>
-          <p class="r-sub">Kalın tutar o ay yatıracağın, altındaki ay sonunda faizle birlikte kalan borç. Tutarlar TL.</p>
+          <p class="r-sub">Üstte son ödeme tarihi, kalın yazıyla yatıracağın tutar, altta faizle birlikte kalan borç var. Tutarlar TL.</p>
           <table class="r-calendar">
             <thead>
               <tr>
                 <th class="r-left">Kart / hesap</th>
-                ${schedule.map(r => `<th>${r.month === 1 ? 'Bu ay' : `${r.month}. ay`}</th>`).join('')}
+                ${schedule.map(r => `<th>${r.month}. ay</th>`).join('')}
               </tr>
             </thead>
             <tbody>
@@ -1984,7 +2087,7 @@
                   ${schedule.map(r => {
                     const p = paymentOf(r, item.id);
                     if (p.paid <= 1 && p.remaining <= 1) return '<td class="r-note">Kapandı</td>';
-                    return `<td class="r-num"><strong>${formatAmount(p.paid)}</strong><div class="r-note">${p.remaining <= 1 ? 'Kapanıyor' : formatAmount(p.remaining)}</div></td>`;
+                    return `<td class="r-num"><div class="r-celldate">${formatShortDate(paymentDates[item.id][r.month - 1].date)}</div><strong>${formatAmount(p.paid)}</strong><div class="r-note">${p.remaining <= 1 ? 'Kapanıyor' : formatAmount(p.remaining)}</div></td>`;
                   }).join('')}
                 </tr>`).join('')}
               <tr class="r-total r-first-total">
@@ -2019,7 +2122,7 @@
                 <th class="r-left">Kart / hesap</th>
                 <th>Borç</th>
                 <th>Limit</th>
-                <th>Hesap kesimi</th>
+                <th>${hasKmh ? 'Kesim / faiz günü' : 'Hesap kesimi'}</th>
                 <th>Zorunlu ödeme</th>
                 <th>Aylık faiz</th>
                 <th>Vergiyle birlikte</th>
@@ -2044,6 +2147,7 @@
           <h2>Planı kullanırken</h2>
           <ul class="r-tips">
             <li>Ödemeden önce ekstrendeki borca, asgari tutara ve son ödeme tarihine bak. Ekstren farklıysa ekstreni esas al.</li>
+            <li>Son ödeme tarihi hafta sonuna ya da tatile gelirse beklemeden önceki iş günü öde.</li>
             <li>Plan, bu kartlarla yeni harcama yapmadığını varsayar. Yeni harcama ve ileri tarihli taksitler tutarları değiştirir.</li>
             <li>Faizler, TCMB'nin açıkladığı aylık azami oranlardır; bankan daha düşük oran uygulayabilir. Faize %15 KKDF ve %15 BSMV ekledik.</li>
             ${state.bracketVersion === 'dec2026' ? `<li>1 Ocak 2027'de faizi belirleyen borç sınırları 30.000 ve 180.000 TL'den 40.000 ve 200.000 TL'ye çıkıyor. Bu plan aralık sınırlarıyla hesaplandı; ocak ayında sitede "Ocak 2027"yi seçip yenile.</li>` : ''}
@@ -2060,6 +2164,7 @@
     // PDF'in dosya adı sayfa başlığından gelir
     const PAGE_TITLE = document.title;
     window.addEventListener('beforeprint', () => {
+      updateReport(); // Sayfa dünden açık kaldıysa tarihler tazelensin
       if (document.body.classList.contains('has-report')) {
         document.title = `KartKalkanı 6 Aylık Ödeme Planı ${new Date().toLocaleDateString('tr-TR')}`;
       }
@@ -2180,16 +2285,17 @@
       const name = document.getElementById('input-card-name').value.trim();
       const limit = Math.max(1000, parseFloat(document.getElementById('input-card-limit').value) || 0);
       const debt = Math.max(0, parseFloat(document.getElementById('input-card-debt').value) || 0);
-      const day = Math.min(31, Math.max(1, parseInt(document.getElementById('input-card-day').value, 10) || 15));
+      const day = Math.min(31, Math.max(1, parseInt(document.getElementById('input-card-day').value, 10) || 1));
       const isCash = document.getElementById('input-card-cash').checked;
       const isKmh = document.getElementById('input-card-kmh').checked;
+      const dueDate = isKmh ? '' : document.getElementById('input-card-due').value;
 
       if (!name) return;
 
       if (editId) {
         const idx = state.cards.findIndex(c => c.id === editId);
         if (idx !== -1) {
-          state.cards[idx] = { id: editId, name, limit, debt, day, isCash, isKmh };
+          state.cards[idx] = { id: editId, name, limit, debt, day, dueDate, isCash, isKmh };
           showToast(`${name} güncellendi.`);
         }
         cancelEdit();
@@ -2200,11 +2306,12 @@
           limit,
           debt,
           day,
+          dueDate,
           isCash,
           isKmh
         });
         document.getElementById('card-form').reset();
-        document.getElementById('input-card-day').value = 15;
+        syncCardDateFields();
         showToast(`${name} listenize eklendi.`);
       }
 
@@ -2222,6 +2329,9 @@
       document.getElementById('input-card-day').value = card.day;
       document.getElementById('input-card-cash').checked = !!card.isCash;
       document.getElementById('input-card-kmh').checked = !!card.isKmh;
+      // Geçmişte kalan tarih yeni döneme ait değildir; yeniden sorulsun
+      document.getElementById('input-card-due').value = getEnteredDueDate(card) ? card.dueDate : '';
+      syncCardDateFields();
 
       document.getElementById('form-title').textContent = 'Kart Bilgilerini Güncelle';
       document.getElementById('btn-submit-card').innerHTML = `<i data-lucide="save" class="w-4 h-4"></i> Değişiklikleri Kaydet`;
@@ -2229,10 +2339,22 @@
       lucide.createIcons();
     }
 
+    // KMH'de ekstre ve son ödeme tarihi yerine bankanın faiz tahsil günü vardır
+    function syncCardDateFields() {
+      const isKmh = document.getElementById('input-card-kmh').checked;
+      document.getElementById('label-card-day').textContent = isKmh ? 'Faiz Tahsil Günü (1-31)' : 'Hesap Kesim Günü (1-31)';
+      document.getElementById('due-date-field').classList.toggle('hidden', isKmh);
+      const dueInput = document.getElementById('input-card-due');
+      dueInput.disabled = isKmh;
+      const today = startOfDay(new Date());
+      dueInput.min = toDateInputValue(today);
+      dueInput.max = toDateInputValue(addDays(today, MAX_DUE_DATE_AHEAD));
+    }
+
     function cancelEdit() {
       document.getElementById('edit-card-id').value = '';
       document.getElementById('card-form').reset();
-      document.getElementById('input-card-day').value = 15;
+      syncCardDateFields();
       document.getElementById('form-title').textContent = 'Yeni Kart Ekle';
       document.getElementById('btn-submit-card').innerHTML = `<i data-lucide="plus-circle" class="w-4 h-4"></i> Yeni Kart Ekle`;
       document.getElementById('btn-cancel-edit').classList.add('hidden');
@@ -2299,6 +2421,7 @@
     window.addEventListener('DOMContentLoaded', () => {
       loadUnlockState();
       loadCards();
+      syncCardDateFields();
       renderAll();
       calculatePPF();
       lucide.createIcons();
