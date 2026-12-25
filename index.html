@@ -78,7 +78,7 @@
     }
 
     /* Bağlantıyla gidilen bölüm yapışkan üst menünün altında kalmasın */
-    #cards-section, #results, #iletisim, #iade, #gizlilik {
+    #cards-section, #results, #paywall-overlay, #iletisim, #iade, #gizlilik {
       scroll-margin-top: 128px;
     }
 
@@ -415,7 +415,7 @@
             </div>
             <div>
               <h1 class="text-lg font-extrabold tracking-tight leading-none text-white">KartKalkanı</h1>
-              <p class="text-[11px] text-blue-200 font-medium mt-0.5">Kredi Kartı Borç & Taksit Planlayıcı</p>
+              <p class="hidden sm:block text-[11px] text-blue-200 font-medium mt-0.5">Kredi Kartı Borç & Taksit Planlayıcı</p>
             </div>
           </div>
 
@@ -426,6 +426,12 @@
         </div>
 
         <div class="flex items-center gap-2.5">
+          <!-- Kilit açılana kadar her ekranda görünen satın alma düğmesi -->
+          <a id="buy-header" href="#paywall-overlay" onclick="switchTab('optimizer')"
+            class="hidden inline-flex items-center px-3.5 sm:px-5 py-2.5 rounded-xl bg-white hover:bg-[#E6EFFA] text-[#002B72] text-sm sm:text-base font-extrabold whitespace-nowrap transition-colors">
+            <span class="hidden min-[380px]:inline">6 aylık planı al, 199 TL</span><span class="min-[380px]:hidden">Planı al, 199 TL</span>
+          </a>
+
           <!-- Unlocked Badge (Visible only after valid verification) -->
           <span id="unlocked-badge" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-[#0E9F6E]/25 text-emerald-200 border border-emerald-400/40 whitespace-nowrap">
             <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-300"></i>
@@ -471,7 +477,7 @@
 
       <div>
         <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight text-[#002B72]">Hangi karta, hangi gün, kaç TL?</h2>
-        <p class="text-sm sm:text-base text-[#4A5E7A] mt-1">Kartlarını ve aylık bütçeni yaz, 6 aylık ödeme planın çıksın.</p>
+        <p class="text-sm sm:text-base text-[#4A5E7A] mt-1">Borç özetini ücretsiz gör. Her karta hangi gün, ne kadar yatıracağını gösteren 6 aylık plan 199 TL.</p>
       </div>
 
       <!-- Sol: girişler (1. kartlar, 2. bütçe). Sağ: sonuç. Telefonda aynı sırayla alt alta -->
@@ -625,10 +631,10 @@
             </h3>
 
             <!-- Örnek kartlar hesaptayken görünür -->
-            <div id="sample-notice" class="hidden no-print mb-4 p-3.5 rounded-xl bg-white text-[#002B72] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div id="sample-notice" class="hidden no-print mb-4 p-3 rounded-xl bg-white/10 text-white flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
               <p class="text-sm"><strong>Bu rakamlar örnek.</strong> <span id="sample-notice-text"></span></p>
               <button onclick="startWithOwnCards()"
-                class="px-4 py-2.5 rounded-xl bg-[#0053FA] hover:bg-[#002B72] text-white text-sm font-bold transition-colors whitespace-nowrap">
+                class="py-1.5 text-sm font-bold text-white underline underline-offset-4 whitespace-nowrap">
                 Kendi kartımı gir
               </button>
             </div>
@@ -654,6 +660,17 @@
                 <p id="hero-tax-leak" class="text-xl sm:text-2xl font-extrabold text-red-200 mt-0.5">0 TL</p>
                 <p class="text-xs text-blue-200 mt-0.5">Faize eklenen %30 yasal vergi</p>
               </div>
+            </div>
+
+            <div id="buy-result" class="hidden no-print mt-5">
+              <a href="https://shopier.com/54477506" target="_blank" rel="noopener noreferrer" onclick="showUnlockForm()"
+                class="w-full py-3.5 px-4 rounded-xl bg-white hover:bg-[#E6EFFA] text-[#002B72] text-lg font-extrabold flex items-center justify-center transition-colors">
+                6 aylık planı al, 199&nbsp;TL
+              </a>
+              <p class="text-xs text-blue-100 text-center mt-2">
+                Her kartın ödeme tutarı ve günü, 6 aylık takvim ve PDF. Tek seferlik ödeme.
+                <a href="#iade" onclick="openInfo('iade')" class="underline underline-offset-2 text-white">14 gün içinde iade</a>
+              </p>
             </div>
 
             <div class="no-print flex flex-wrap items-center justify-between gap-2 mt-4 pt-4 border-t border-white/15 text-xs">
@@ -722,37 +739,40 @@
 
               <!-- Live Paywall Overlay -->
               <div id="paywall-overlay" class="col-start-1 row-start-1 z-20 flex items-center justify-center py-6 sm:p-8 bg-[#F2F6FC]/70 rounded-xl no-print">
-                <div class="bg-[#002B72] text-white p-5 sm:p-6 rounded-2xl shadow-2xl max-w-md w-full text-center">
-                  <div class="w-12 h-12 rounded-2xl bg-white p-1.5 flex items-center justify-center mx-auto mb-3 shadow-md">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" class="w-full h-full" aria-hidden="true">
-                      <path d="M50 6 L14 21 V48 C14 71 29 86 50 94 Z" fill="#002D72"/>
-                      <path d="M50 6 L86 21 V48 C86 71 71 86 50 94 Z" fill="#0072CE"/>
-                      <path d="M50 15 L22 27 V48 C22 66 34 78 50 85 C66 78 78 66 78 48 V27 Z" fill="#FFFFFF"/>
-                      <rect x="30" y="34" width="40" height="27" rx="4.5" fill="#002D72"/>
-                      <rect x="30" y="40" width="40" height="2" fill="#FFFFFF"/>
-                      <rect x="30" y="42" width="40" height="4.5" fill="#0072CE"/>
-                      <rect x="30" y="46.5" width="40" height="2" fill="#FFFFFF"/>
-                      <rect x="34" y="51.5" width="9" height="6" rx="1.8" fill="#FFFFFF"/>
-                      <line x1="38.5" y1="51.5" x2="38.5" y2="57.5" stroke="#002D72" stroke-width="1.2"/>
-                      <line x1="34" y1="54.5" x2="43" y2="54.5" stroke="#002D72" stroke-width="1.2"/>
-                    </svg>
+                <div class="bg-[#002B72] text-white p-5 sm:p-6 rounded-2xl shadow-2xl w-full text-center">
+                  <h4 class="text-xl font-extrabold leading-snug text-white text-left">Bu planla ne kazanırsın?</h4>
+                  <div id="plan-gain" class="hidden mt-3 rounded-xl bg-emerald-400/15 px-4 py-3 text-left">
+                    <p class="text-lg min-[380px]:text-[19px] sm:text-2xl font-extrabold leading-snug text-emerald-300">Faize <span id="plan-gain-amount" class="whitespace-nowrap"></span> daha az öde</p>
+                    <p id="plan-gain-basis" class="mt-1 text-xs leading-relaxed text-blue-100"></p>
                   </div>
-                  <h4 class="text-lg font-extrabold leading-snug text-white">
-                    Hangi karta, hangi gün, kaç TL. 6 ayın belli.
-                  </h4>
-                  <p class="text-xs text-blue-100 mt-2 leading-relaxed">
-                    Her kart için yatıracağın tutarı ve ödeme gününü 6 ay boyunca gör, planını PDF olarak kaydet. Tutarlar ve tarihler girdiğin bilgilere göre tahmindir.
-                  </p>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 mt-4 text-left items-start">
+                    <div>
+                      <ul class="space-y-2.5 text-sm leading-snug">
+                        <li class="flex gap-2.5"><svg viewBox="0 0 20 20" class="w-5 h-5 shrink-0" fill="none" stroke="#6EE7B7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg><span>Ödeme takvimin kolayca hazır olur</span></li>
+                        <li class="flex gap-2.5"><svg viewBox="0 0 20 20" class="w-5 h-5 shrink-0" fill="none" stroke="#6EE7B7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg><span>Paran daha az faize, daha çok borcuna gider</span></li>
+                        <li class="flex gap-2.5"><svg viewBox="0 0 20 20" class="w-5 h-5 shrink-0" fill="none" stroke="#6EE7B7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg><span>Hangi karta kaç TL, hesabını biz yaparız</span></li>
+                        <li class="flex gap-2.5"><svg viewBox="0 0 20 20" class="w-5 h-5 shrink-0" fill="none" stroke="#6EE7B7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg><span>Takvimini PDF olarak kaydedip yazdırırsın</span></li>
+                        <li class="flex gap-2.5"><svg viewBox="0 0 20 20" class="w-5 h-5 shrink-0" fill="none" stroke="#6EE7B7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg><span>Bütçen değişirse takvimin de yenilenir</span></li>
+                      </ul>
+                      <a href="ornek-plan.pdf" target="_blank" rel="noopener" class="inline-block mt-4 py-1 text-sm font-bold text-white underline underline-offset-4">Örnek planı PDF olarak gör</a>
+                    </div>
+                    <div class="rounded-xl bg-white text-[#0D1B3E] p-4">
+                      <p id="plan-preview-title" class="text-sm font-extrabold text-[#002B72]"></p>
+                      <ul id="plan-preview-list" class="mt-2 divide-y divide-[#D6E2F0]">
+                        <!-- Populated by JS -->
+                      </ul>
+                      <p id="plan-preview-note" class="mt-2 text-xs text-[#4A5E7A]"></p>
+                    </div>
+                  </div>
 
                   <!-- Shopier Checkout Link -->
                   <a href="https://shopier.com/54477506" target="_blank" rel="noopener noreferrer"
-                    onclick="document.getElementById('unlock-details').open = true"
-                    class="mt-4 w-full py-3 px-4 rounded-xl bg-[#0053FA] hover:bg-[#0045D1] text-white font-extrabold text-base transition-colors shadow-lg inline-flex items-center justify-center gap-2">
-                    <i data-lucide="shield-check" class="w-4 h-4"></i>
-                    Planı aç, 199 TL
+                    onclick="showUnlockForm()"
+                    class="mt-5 w-full py-3.5 px-4 rounded-xl bg-white hover:bg-[#E6EFFA] text-[#002B72] font-extrabold text-lg transition-colors shadow-lg inline-flex items-center justify-center gap-2">
+                    6 aylık planı al, 199&nbsp;TL
                   </a>
                   <p class="text-xs text-blue-100 mt-2">
-                    Shopier ile tek seferlik ödeme. Abonelik yok, ömür boyu erişim.
+                    Shopier ile tek seferlik ödeme. Abonelik yok, ömür boyu erişim. Tutarlar ve tarihler girdiğin bilgilere göre tahmindir.
                   </p>
                   <p class="text-xs text-white mt-3 flex flex-wrap justify-center gap-x-4 gap-y-1">
                     <a href="#iade" onclick="openInfo('iade')" class="underline underline-offset-2 py-1">14 gün içinde iade</a>
@@ -1632,12 +1652,22 @@
         }
       }
 
+      document.getElementById('buy-header').classList.toggle('hidden', !shouldLock);
+      document.getElementById('buy-result').classList.toggle('hidden', !shouldLock);
+
       if (state.isUnlocked) {
         unlockedBadge.classList.remove('hidden');
       } else {
         unlockedBadge.classList.add('hidden');
       }
       updateReport();
+    }
+
+    // Shopier yeni sekmede açılır; dönen müşteri sipariş numarası alanını karşısında bulsun
+    function showUnlockForm() {
+      switchTab('optimizer');
+      document.getElementById('unlock-details').open = true;
+      document.getElementById('unlock-details').scrollIntoView({ block: 'center' });
     }
 
     async function handleUnlockSubmit(e) {
@@ -1757,6 +1787,13 @@
       renderCardForm();
 
       renderCardsList();
+      renderPlanPreview(plan, isSample);
+      document.getElementById('plan-gain').classList.toggle('hidden', savingsVsMin < 1);
+      document.getElementById('plan-gain-amount').textContent = formatTL(savingsVsMin);
+      // Farkı planın kendisi yaratıyormuş gibi göstermemek için kaynağı da yazılır
+      const isMostlyExtraPayment = simMin.totalInterestPaid - simEqual.totalInterestPaid >= savingsVsMin / 2;
+      document.getElementById('plan-gain-basis').textContent =
+        `${isSample ? 'Örnek hesap: her' : 'Her'} ay yalnızca asgari yerine ${formatTL(state.budget)} ayırırsan, vergisiyle birlikte 6 aylık tahmin. ${isMostlyExtraPayment ? 'Farkın çoğu daha fazla ödemenden gelir, garanti değildir.' : 'Garanti değildir.'}`;
       renderActionPlan(plan);
       renderSixMonthSchedule(schedule);
       applyLockState();
@@ -1829,6 +1866,23 @@
           </div>
         `;
       }).join('');
+    }
+
+    // Satın alma kutusundaki ilk ay: örnek kartlarda dolu, kullanıcının kendi kartlarında kilitli
+    function renderPlanPreview(plan, isSample) {
+      const rows = [...plan].sort((a, b) => b.effAkdi - a.effAkdi);
+      document.getElementById('plan-preview-title').textContent = isSample ? 'Örnek plan, 1. ay' : 'Senin planın, 1. ay';
+      document.getElementById('plan-preview-note').textContent = isSample
+        ? 'Sonraki 5 ay da aynı şekilde. Kendi kartlarını girince plan sana göre hesaplanır.'
+        : 'Günler ve tutarlar hazır, planı alınca açılır.';
+      document.getElementById('plan-preview-list').innerHTML = rows.map(item => `
+        <li class="flex items-center justify-between gap-3 py-2 text-sm">
+          <span class="min-w-0">
+            <span class="block font-bold truncate">${escapeHtml(item.name)}</span>
+            <span class="block text-xs text-[#4A5E7A]">${isSample ? `${item.isKmh ? 'Faiz günü' : 'En geç'} ${formatShortDate(getPaymentDates(item)[0].date)} (tahmini)` : 'Son gün: kilitli'}</span>
+          </span>
+          <strong class="whitespace-nowrap ${isSample ? 'text-[#0053FA]' : 'text-[#4A5E7A]'}">${isSample ? formatTL(item.allocated) : '••••• TL'}</strong>
+        </li>`).join('');
     }
 
     function renderActionPlan(plan) {
