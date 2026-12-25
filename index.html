@@ -590,12 +590,12 @@
 
             <div class="flex items-center gap-2 mb-3">
               <div class="relative flex-1 min-w-0">
-                <input type="text" inputmode="numeric" id="budget-input" autocomplete="off"
+                <input type="text" inputmode="numeric" id="budget-input" autocomplete="off" placeholder="20.000"
                   oninput="formatMoneyInput(event); handleBudgetChange(parseMoney(this.value))" onblur="renderAll()"
                   class="w-full pl-4 pr-10 py-2.5 text-lg font-extrabold text-[#0D1B3E] bg-white border border-[#B9CBE2] rounded-xl focus:ring-2 focus:ring-[#0072CE] outline-none" />
                 <span class="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-bold text-[#4A5E7A]">TL</span>
               </div>
-              <button onclick="setBudgetToMin()"
+              <button id="btn-budget-min" onclick="setBudgetToMin()"
                 class="no-print px-3.5 py-3.5 text-xs font-bold bg-[#E6EFFA] hover:bg-[#D6E2F0] text-[#002B72] rounded-xl transition-colors whitespace-nowrap">
                 Asgariye eşitle
               </button>
@@ -604,7 +604,7 @@
             <input type="range" id="budget-slider" min="0" max="400000" step="1000" value="145000" aria-label="Aylık bütçe"
               oninput="handleBudgetChange(this.value)" class="w-full no-print" />
 
-            <div class="no-print flex justify-between text-xs font-medium text-[#4A5E7A] mt-1.5">
+            <div id="budget-scale" class="no-print flex justify-between text-xs font-medium text-[#4A5E7A] mt-1.5">
               <span>0 TL</span>
               <span id="slider-min-marker" class="text-[#B45309] font-semibold">Asgari: 0 TL</span>
               <span id="slider-max-marker">Toplam: 0 TL</span>
@@ -639,7 +639,9 @@
               </button>
             </div>
 
-            <div class="grid grid-cols-2 gap-x-4 gap-y-4 print-grid-4">
+            <p id="results-empty" class="hidden text-sm sm:text-base leading-relaxed text-blue-100">Kartını eklediğinde toplam borcun, bu ayki asgari ödemen ve faize ne kadar gittiği burada çıkar. Bu kısım ücretsiz.</p>
+
+            <div id="results-metrics" class="grid grid-cols-2 gap-x-4 gap-y-4 print-grid-4">
               <div>
                 <p class="text-xs text-blue-100">Toplam borç</p>
                 <p id="hero-total-debt" class="text-xl sm:text-2xl font-extrabold text-white mt-0.5">0 TL</p>
@@ -673,7 +675,7 @@
               </p>
             </div>
 
-            <div class="no-print flex flex-wrap items-center justify-between gap-2 mt-4 pt-4 border-t border-white/15 text-xs">
+            <div id="bracket-row" class="no-print flex flex-wrap items-center justify-between gap-2 mt-4 pt-4 border-t border-white/15 text-xs">
               <span class="text-blue-100">Hesapta kullanılan TCMB dilimi</span>
               <div class="inline-flex items-center bg-[#001F52] p-1 rounded-full border border-white/15">
                 <button id="btn-bracket-dec2026" onclick="setBracketVersion('dec2026')"
@@ -745,6 +747,12 @@
                     <p class="text-lg min-[380px]:text-[19px] sm:text-2xl font-extrabold leading-snug text-emerald-300">Faize <span id="plan-gain-amount" class="whitespace-nowrap"></span> daha az öde</p>
                     <p id="plan-gain-basis" class="mt-1 text-xs leading-relaxed text-blue-100"></p>
                   </div>
+                  <!-- Kendi kartı olmayan ziyaretçiye alakasız bir rakam yerine kendi rakamını görme daveti -->
+                  <div id="plan-invite" class="hidden mt-3 rounded-xl bg-emerald-400/15 px-4 py-3 text-left">
+                    <p class="text-lg sm:text-xl font-extrabold leading-snug text-emerald-300">Faize ne kadar daha az ödeyebileceğini gör</p>
+                    <p class="mt-1 text-sm leading-relaxed text-blue-100">Kartını ekle, sana özel tahmini ücretsiz hesaplayalım.</p>
+                    <button type="button" onclick="startWithOwnCards()" class="mt-3 px-5 py-2.5 rounded-xl bg-emerald-300 hover:bg-emerald-200 text-[#002B72] text-base font-extrabold transition-colors">Kartımı ekle</button>
+                  </div>
                   <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 mt-4 text-left items-start">
                     <div>
                       <ul class="space-y-2.5 text-sm leading-snug">
@@ -808,7 +816,7 @@
           </div>
 
           <!-- 6-Month Comparison Chart (Default: Bar Chart for Total 6-Month Interest + Tax, Toggleable to Remaining Debt Line Chart) -->
-          <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-[#D6E2F0] print-break-avoid">
+          <div id="chart-card" class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-[#D6E2F0] print-break-avoid">
             <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
               <div>
                 <h3 id="chart-title" class="text-base font-extrabold text-[#002D72] flex items-center gap-2">
@@ -1636,7 +1644,7 @@
       const printBtn = document.getElementById('btn-print-plan');
       const unlockedBadge = document.getElementById('unlocked-badge');
 
-      const shouldLock = !state.isUnlocked && state.cards.length > 0;
+      const shouldLock = !state.isUnlocked;
 
       if (shouldLock) {
         content.classList.add('blur-md', 'select-none', 'pointer-events-none', 'opacity-60', 'no-print', 'h-0', 'min-h-full', 'overflow-hidden');
@@ -1653,7 +1661,7 @@
       }
 
       document.getElementById('buy-header').classList.toggle('hidden', !shouldLock);
-      document.getElementById('buy-result').classList.toggle('hidden', !shouldLock);
+      document.getElementById('buy-result').classList.toggle('hidden', !shouldLock || state.cards.length === 0);
 
       if (state.isUnlocked) {
         unlockedBadge.classList.remove('hidden');
@@ -1728,6 +1736,11 @@
       const totalDebt = state.cards.reduce((s, c) => s + c.debt, 0);
       const totalMin = state.cards.reduce((s, c) => s + getMinPayment(c), 0);
       const isSample = isSampleList();
+      const isEmpty = state.cards.length === 0;
+      const setHidden = (id, isHidden) => document.getElementById(id).classList.toggle('hidden', isHidden);
+      ['btn-budget-min', 'budget-slider', 'budget-scale', 'btn-see-plan', 'results-metrics', 'bracket-row', 'chart-card']
+        .forEach(id => setHidden(id, isEmpty));
+      setHidden('results-empty', !isEmpty);
       if (!state.isBudgetSet) state.budget = isSample ? SAMPLE_BUDGET : Math.ceil(totalMin);
 
       const slider = document.getElementById('budget-slider');
@@ -1736,7 +1749,7 @@
       slider.value = Math.min(state.budget, maxSlider);
       const budgetInput = document.getElementById('budget-input');
       // Yazarken alanı ezme, yoksa imleç kayar ve alan boşaltılamaz
-      if (document.activeElement !== budgetInput) budgetInput.value = formatNumber(state.budget);
+      if (document.activeElement !== budgetInput) budgetInput.value = isEmpty && !state.isBudgetSet ? '' : formatNumber(state.budget);
       document.getElementById('slider-min-marker').textContent = `Asgari: ${formatTL(totalMin)}`;
       document.getElementById('slider-max-marker').textContent = `Toplam: ${formatTL(totalDebt)}`;
 
@@ -1788,12 +1801,13 @@
 
       renderCardsList();
       renderPlanPreview(plan, isSample);
-      document.getElementById('plan-gain').classList.toggle('hidden', savingsVsMin < 1);
+      setHidden('plan-gain', isEmpty || isSample || savingsVsMin < 1);
+      setHidden('plan-invite', !isEmpty && !isSample);
       document.getElementById('plan-gain-amount').textContent = formatTL(savingsVsMin);
       // Farkı planın kendisi yaratıyormuş gibi göstermemek için kaynağı da yazılır
       const isMostlyExtraPayment = simMin.totalInterestPaid - simEqual.totalInterestPaid >= savingsVsMin / 2;
       document.getElementById('plan-gain-basis').textContent =
-        `${isSample ? 'Örnek hesap: her' : 'Her'} ay yalnızca asgari yerine ${formatTL(state.budget)} ayırırsan, vergisiyle birlikte 6 aylık tahmin. ${isMostlyExtraPayment ? 'Farkın çoğu daha fazla ödemenden gelir, garanti değildir.' : 'Garanti değildir.'}`;
+        `Her ay yalnızca asgari yerine ${formatTL(state.budget)} ayırırsan, vergisiyle birlikte 6 aylık tahmin. ${isMostlyExtraPayment ? 'Farkın çoğu daha fazla ödemenden gelir, garanti değildir.' : 'Garanti değildir.'}`;
       renderActionPlan(plan);
       renderSixMonthSchedule(schedule);
       applyLockState();
@@ -1870,6 +1884,20 @@
 
     // Satın alma kutusundaki ilk ay: örnek kartlarda dolu, kullanıcının kendi kartlarında kilitli
     function renderPlanPreview(plan, isSample) {
+      if (plan.length === 0) {
+        document.getElementById('plan-preview-title').textContent = 'Planın böyle görünür';
+        document.getElementById('plan-preview-note').textContent = '6 ayın her ayı için ayrı ayrı.';
+        document.getElementById('plan-preview-list').innerHTML = ['1. kartın', '2. kartın', '3. kartın'].map(name => `
+          <li class="flex items-center justify-between gap-3 py-2 text-sm">
+            <span>
+              <span class="block font-bold">${name}</span>
+              <span class="block text-xs text-[#4A5E7A]">En geç hangi gün</span>
+            </span>
+            <strong class="whitespace-nowrap text-[#0053FA]">Kaç TL</strong>
+          </li>`).join('');
+        return;
+      }
+
       const rows = [...plan].sort((a, b) => b.effAkdi - a.effAkdi);
       document.getElementById('plan-preview-title').textContent = isSample ? 'Örnek plan, 1. ay' : 'Senin planın, 1. ay';
       document.getElementById('plan-preview-note').textContent = isSample
@@ -2560,13 +2588,14 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length > 0) {
+          // Örnekler yalnızca istenince yüklenir, sonraki ziyarete taşınmaz
+          if (Array.isArray(parsed) && !parsed.every(isSampleCard)) {
             state.cards = parsed;
             return;
           }
         }
       } catch (e) {}
-      state.cards = JSON.parse(JSON.stringify(SAMPLE_CARDS));
+      state.cards = [];
     }
 
     function saveBudget() {
@@ -2613,7 +2642,7 @@
 
     // Listede kendi kartları da varsa örnekleri çıkarır
     function startWithOwnCards() {
-      if (!isSampleList()) {
+      if (state.cards.length > 0 && !isSampleList()) {
         state.cards = state.cards.filter(c => !isSampleCard(c));
         saveCards();
         renderAll();
