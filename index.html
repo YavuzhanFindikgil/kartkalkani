@@ -742,17 +742,17 @@
                 <div class="bg-[#002B72] text-white p-5 sm:p-6 rounded-2xl shadow-2xl w-full text-center">
                   <h4 class="text-xl font-extrabold leading-snug text-white text-left">Bu planla ne kazanırsın?</h4>
                   <div id="plan-gain" class="hidden mt-3 rounded-xl bg-emerald-400/15 px-4 py-3 text-left">
-                    <p class="text-lg sm:text-xl font-extrabold leading-snug text-emerald-300"><span id="plan-gain-label"></span> <span id="plan-gain-amount" class="whitespace-nowrap"></span> daha az faiz ve vergi</p>
+                    <p class="text-lg min-[380px]:text-[19px] sm:text-2xl font-extrabold leading-snug text-emerald-300">Faize <span id="plan-gain-amount" class="whitespace-nowrap"></span> daha az öde</p>
                     <p id="plan-gain-basis" class="mt-1 text-xs leading-relaxed text-blue-100"></p>
                   </div>
                   <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 mt-4 text-left items-start">
                     <div>
                       <ul class="space-y-2.5 text-sm leading-snug">
-                        <li class="flex gap-2.5"><svg viewBox="0 0 20 20" class="w-5 h-5 shrink-0" fill="none" stroke="#6EE7B7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg><span>Paranı faizi azaltacak şekilde kartlarına böleriz</span></li>
-                        <li class="flex gap-2.5"><svg viewBox="0 0 20 20" class="w-5 h-5 shrink-0" fill="none" stroke="#6EE7B7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg><span>Hangi karta kaç TL yatıracağını hesaplamakla uğraşmazsın</span></li>
-                        <li class="flex gap-2.5"><svg viewBox="0 0 20 20" class="w-5 h-5 shrink-0" fill="none" stroke="#6EE7B7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg><span>Tahmini son ödeme günlerini önceden görürsün</span></li>
-                        <li class="flex gap-2.5"><svg viewBox="0 0 20 20" class="w-5 h-5 shrink-0" fill="none" stroke="#6EE7B7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg><span>6 ayın tamamı takvimde ve PDF'te elinin altında olur</span></li>
-                        <li class="flex gap-2.5"><svg viewBox="0 0 20 20" class="w-5 h-5 shrink-0" fill="none" stroke="#6EE7B7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg><span>Kartların ya da bütçen değişirse planın yenilenir</span></li>
+                        <li class="flex gap-2.5"><svg viewBox="0 0 20 20" class="w-5 h-5 shrink-0" fill="none" stroke="#6EE7B7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg><span>Ödeme takvimin kolayca hazır olur</span></li>
+                        <li class="flex gap-2.5"><svg viewBox="0 0 20 20" class="w-5 h-5 shrink-0" fill="none" stroke="#6EE7B7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg><span>Paran daha az faize, daha çok borcuna gider</span></li>
+                        <li class="flex gap-2.5"><svg viewBox="0 0 20 20" class="w-5 h-5 shrink-0" fill="none" stroke="#6EE7B7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg><span>Hangi karta kaç TL, hesabını biz yaparız</span></li>
+                        <li class="flex gap-2.5"><svg viewBox="0 0 20 20" class="w-5 h-5 shrink-0" fill="none" stroke="#6EE7B7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg><span>Takvimini PDF olarak kaydedip yazdırırsın</span></li>
+                        <li class="flex gap-2.5"><svg viewBox="0 0 20 20" class="w-5 h-5 shrink-0" fill="none" stroke="#6EE7B7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg><span>Bütçen değişirse takvimin de yenilenir</span></li>
                       </ul>
                       <a href="ornek-plan.pdf" target="_blank" rel="noopener" class="inline-block mt-4 py-1 text-sm font-bold text-white underline underline-offset-4">Örnek planı PDF olarak gör</a>
                     </div>
@@ -1789,12 +1789,11 @@
       renderCardsList();
       renderPlanPreview(plan, isSample);
       document.getElementById('plan-gain').classList.toggle('hidden', savingsVsMin < 1);
-      document.getElementById('plan-gain-label').textContent = isSample ? 'Örnekte 6 ayda tahmini' : '6 ayda tahmini';
       document.getElementById('plan-gain-amount').textContent = formatTL(savingsVsMin);
       // Farkı planın kendisi yaratıyormuş gibi göstermemek için kaynağı da yazılır
       const isMostlyExtraPayment = simMin.totalInterestPaid - simEqual.totalInterestPaid >= savingsVsMin / 2;
       document.getElementById('plan-gain-basis').textContent =
-        `Her ay yalnızca asgari yerine ${formatTL(state.budget)} ayırırsan. ${isMostlyExtraPayment ? 'Farkın çoğu daha fazla ödemenden gelir, garanti değildir.' : 'Garanti değildir.'}`;
+        `${isSample ? 'Örnek hesap: her' : 'Her'} ay yalnızca asgari yerine ${formatTL(state.budget)} ayırırsan, vergisiyle birlikte 6 aylık tahmin. ${isMostlyExtraPayment ? 'Farkın çoğu daha fazla ödemenden gelir, garanti değildir.' : 'Garanti değildir.'}`;
       renderActionPlan(plan);
       renderSixMonthSchedule(schedule);
       applyLockState();
