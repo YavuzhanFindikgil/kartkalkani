@@ -78,8 +78,8 @@
     }
 
     /* Bağlantıyla gidilen bölüm yapışkan üst menünün altında kalmasın */
-    #card-form, #iletisim, #iade, #gizlilik {
-      scroll-margin-top: 220px;
+    #cards-section, #results, #iletisim, #iade, #gizlilik {
+      scroll-margin-top: 128px;
     }
 
     /* Print Styling for Clean PDF Export */
@@ -395,11 +395,11 @@
   <header class="bg-[#002D72] text-white sticky top-0 z-40 shadow-md border-b border-[#0052A5]/50 no-print">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <!-- Top Row: Brand Left, Controls Right -->
-      <div class="flex flex-wrap items-center justify-between gap-3 py-3.5">
+      <div class="flex items-center justify-between gap-3 pt-3 pb-1 sm:pt-3.5 sm:pb-2">
         <!-- Brand Logo & Privacy Trust Badge -->
-        <div class="flex flex-wrap items-center gap-3">
+        <div class="flex items-center gap-3 min-w-0">
           <div class="flex items-center gap-2.5">
-            <div class="w-10 h-10 rounded-xl bg-white p-1.5 flex items-center justify-center shadow-sm shrink-0">
+            <div class="w-9 h-9 rounded-xl bg-white p-1.5 flex items-center justify-center shadow-sm shrink-0">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" class="w-full h-full" aria-label="KartKalkanı Logosu">
                 <path d="M50 6 L14 21 V48 C14 71 29 86 50 94 Z" fill="#002D72"/>
                 <path d="M50 6 L86 21 V48 C86 71 71 86 50 94 Z" fill="#0072CE"/>
@@ -419,27 +419,13 @@
             </div>
           </div>
 
-          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-white/10 text-blue-100 border border-white/15 whitespace-nowrap">
+          <span class="hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-white/10 text-blue-100 border border-white/15 whitespace-nowrap">
             <i data-lucide="lock" class="w-3 h-3 text-blue-200"></i>
             %100 Tarayıcıda Çalışır • Banka Şifresi İstemez
           </span>
         </div>
 
-        <!-- Right Controls: TCMB Bracket Toggle & Access Status -->
-        <div class="flex flex-wrap items-center gap-2.5">
-          <!-- TCMB Bracket Version Toggle -->
-          <div class="inline-flex items-center bg-[#001F52] p-1 rounded-full border border-white/15 text-xs">
-            <span class="text-blue-200 px-2.5 font-medium hidden sm:inline">TCMB Dilimi:</span>
-            <button id="btn-bracket-dec2026" onclick="setBracketVersion('dec2026')"
-              class="px-3 py-1 rounded-full font-semibold transition-all bg-[#0072CE] text-white shadow-sm">
-              Aralık 2026
-            </button>
-            <button id="btn-bracket-jan2027" onclick="setBracketVersion('jan2027')"
-              class="px-3 py-1 rounded-full font-semibold transition-all text-blue-200 hover:text-white">
-              Ocak 2027
-            </button>
-          </div>
-
+        <div class="flex items-center gap-2.5">
           <!-- Unlocked Badge (Visible only after valid verification) -->
           <span id="unlocked-badge" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-[#0E9F6E]/25 text-emerald-200 border border-emerald-400/40 whitespace-nowrap">
             <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-300"></i>
@@ -449,21 +435,21 @@
       </div>
 
       <!-- Module Navigation Tabs -->
-      <nav class="flex items-center gap-1 -mb-px overflow-x-auto" aria-label="Modüller">
+      <nav class="flex items-center sm:gap-1 -mb-px -mx-2 sm:mx-0 overflow-x-auto" aria-label="Modüller">
         <button id="tab-btn-optimizer" onclick="switchTab('optimizer')"
-          class="tab-btn flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 border-[#0072CE] text-white whitespace-nowrap transition-colors">
-          <i data-lucide="layers" class="w-4 h-4 text-blue-200"></i>
-          Borç Planlayıcı
+          class="tab-btn flex items-center gap-2 px-2.5 sm:px-4 py-3 text-[13px] sm:text-sm font-semibold border-b-2 border-white text-white whitespace-nowrap transition-colors">
+          <i data-lucide="layers" class="hidden sm:block w-4 h-4"></i>
+          Borç planı
         </button>
         <button id="tab-btn-ppf" onclick="switchTab('ppf')"
-          class="tab-btn flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 border-transparent text-blue-200 hover:text-white whitespace-nowrap transition-colors">
-          <i data-lucide="trending-up" class="w-4 h-4"></i>
-          Peşin mi, Taksit + PPF mi?
+          class="tab-btn flex items-center gap-2 px-2.5 sm:px-4 py-3 text-[13px] sm:text-sm font-semibold border-b-2 border-transparent text-blue-200 hover:text-white whitespace-nowrap transition-colors">
+          <i data-lucide="trending-up" class="hidden sm:block w-4 h-4"></i>
+          Peşin mi, taksit mi?
         </button>
         <button id="tab-btn-guide" onclick="switchTab('guide')"
-          class="tab-btn flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 border-transparent text-blue-200 hover:text-white whitespace-nowrap transition-colors">
-          <i data-lucide="book-open" class="w-4 h-4"></i>
-          Faiz & Vergi Rehberi
+          class="tab-btn flex items-center gap-2 px-2.5 sm:px-4 py-3 text-[13px] sm:text-sm font-semibold border-b-2 border-transparent text-blue-200 hover:text-white whitespace-nowrap transition-colors">
+          <i data-lucide="book-open" class="hidden sm:block w-4 h-4"></i>
+          Faiz rehberi
         </button>
       </nav>
     </div>
@@ -483,202 +469,207 @@
     <!-- ===================================================================== -->
     <section id="tab-optimizer" class="space-y-6">
 
-      <!-- Hero Summary Banner -->
-      <div class="bg-[#002D72] text-white rounded-2xl p-5 sm:p-6 shadow-lg border border-[#0052A5]/40 relative overflow-hidden print-summary print-break-avoid">
-        <div class="no-print absolute -right-16 -top-16 w-64 h-64 bg-[#0072CE]/25 rounded-full blur-3xl pointer-events-none"></div>
-        <div class="relative z-10">
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-5">
-            <div>
-              <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-blue-200">
-                <i data-lucide="activity" class="w-3.5 h-3.5"></i> Güncel Borç Özeti
-              </span>
-              <h2 class="text-xl sm:text-2xl font-extrabold mt-0.5 text-white">Hangi karta, hangi gün, kaç TL? 6 ayın belli olsun.</h2>
-              <p class="text-sm text-blue-100 mt-1.5">Kartlarını ve aylık bütçeni yaz, ödeme planın ay ay çıksın.</p>
-            </div>
-            <div id="bracket-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-[#001F52] border border-white/15 text-xs font-medium text-blue-100 self-start sm:self-auto">
-              <i data-lucide="calendar" class="w-3.5 h-3.5 text-blue-300"></i>
-              <span>TCMB Aralık 2026 Dilimleri Geçerli</span>
-            </div>
-          </div>
-
-          <!-- Örnek kartlar listedeyken görünür -->
-          <div id="sample-notice" class="hidden no-print mb-4 p-3.5 rounded-xl bg-white text-[#002B72] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <p class="text-sm"><strong>Bu rakamlar örnek.</strong> Aşağıdaki örnek kartlardan hesaplandı, senin borcun değil.</p>
-            <button onclick="startWithOwnCards()"
-              class="px-4 py-2.5 rounded-xl bg-[#0053FA] hover:bg-[#002B72] text-white text-sm font-bold transition-colors whitespace-nowrap">
-              Kendi kartlarımı gir
-            </button>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 print-grid-4">
-            <!-- Metric 1: Total Debt -->
-            <div class="bg-white/10 rounded-xl p-4 border border-white/15">
-              <p class="text-xs font-medium text-blue-100">Toplam Kart Borcu</p>
-              <p id="hero-total-debt" class="text-2xl font-extrabold text-white mt-1">0 TL</p>
-              <p id="hero-card-count" class="text-[11px] text-blue-200 mt-1">0 kayıtlı kart</p>
-            </div>
-
-            <!-- Metric 2: Mandatory Minimum -->
-            <div class="bg-white/10 rounded-xl p-4 border border-white/15">
-              <p class="text-xs font-medium text-blue-100">Ödenmesi Gereken Asgari Tutar</p>
-              <p id="hero-total-min" class="text-2xl font-extrabold text-amber-300 mt-1">0 TL</p>
-              <p class="text-[11px] text-blue-200 mt-1">Gecikmeye düşmemek için alt sınır</p>
-            </div>
-
-            <!-- Metric 3: Monthly Tax Cost -->
-            <div class="bg-[#DC2626]/20 rounded-xl p-4 border border-red-400/35">
-              <p class="text-xs font-medium text-red-100">Aylık Vergi Yükü (KKDF + BSMV)</p>
-              <p id="hero-tax-leak" class="text-2xl font-extrabold text-red-200 mt-1">0 TL</p>
-              <p class="text-[11px] text-red-200/80 mt-1">Faize eklenen %30 yasal vergi</p>
-            </div>
-
-            <!-- Metric 4: 6 aylık faiz farkı; neye göre hesaplandığı altında yazar -->
-            <div class="bg-[#0E9F6E]/25 rounded-xl p-4 border border-emerald-400/40">
-              <p class="text-xs font-medium text-emerald-100">6 Ayda Daha Az Faiz + Vergi (Tahmini)</p>
-              <p id="hero-six-month-savings" class="text-2xl font-extrabold text-emerald-300 mt-1">0 TL</p>
-              <p id="hero-savings-basis" class="text-[11px] text-emerald-100 mt-1"></p>
-            </div>
-          </div>
-        </div>
+      <div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight text-[#002B72]">Hangi karta, hangi gün, kaç TL?</h2>
+        <p class="text-sm sm:text-base text-[#4A5E7A] mt-1">Kartlarını ve aylık bütçeni yaz, 6 aylık ödeme planın çıksın.</p>
       </div>
 
-      <!-- Main Grid: Left (Cards & Budget) + Right (Action Plan & Chart) -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start print-stack">
+      <!-- Sol: girişler (1. kartlar, 2. bütçe). Sağ: sonuç. Telefonda aynı sırayla alt alta -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start print-stack">
 
-        <!-- LEFT COLUMN (5 cols): Budget + Card Manager -->
-        <div class="lg:col-span-5 space-y-6">
+        <div class="lg:col-span-5 space-y-5 min-w-0">
 
-          <!-- Budget Input Card -->
-          <div class="bg-white rounded-2xl p-5 shadow-sm border border-[#D6E2F0]">
-            <div class="flex items-center justify-between mb-3">
-              <label for="budget-input" class="text-sm font-bold text-[#002D72] flex items-center gap-2">
-                <i data-lucide="wallet" class="w-4 h-4 text-[#0072CE]"></i>
-                Aylık Ödeme Bütçeniz
-              </label>
-              <span id="budget-status-pill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#E6EFFA] text-[#0052A5]">
-                Plan Hazır
-              </span>
-            </div>
-
-            <div class="flex items-center gap-3 mb-3">
-              <div class="relative flex-1">
-                <input type="number" id="budget-input" min="0" step="1000" value="145000"
-                  oninput="handleBudgetChange(this.value)"
-                  class="w-full pl-4 pr-12 py-2.5 text-lg font-extrabold text-[#0D1B3E] bg-[#F2F6FC] border border-[#D6E2F0] rounded-xl focus:ring-2 focus:ring-[#0072CE] focus:border-[#0072CE] outline-none" />
-                <span class="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-bold text-[#4A5E7A]">TL</span>
-              </div>
-              <button onclick="setBudgetToMin()" title="Asgari Tutara Eşitle"
-                class="no-print px-3.5 py-2.5 text-xs font-bold bg-[#E6EFFA] hover:bg-[#D6E2F0] text-[#002D72] rounded-xl transition-colors whitespace-nowrap">
-                Asgariye Eşitle
+          <!-- 1. Kartlar -->
+          <div id="cards-section" class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-[#D6E2F0]">
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <h3 class="text-lg font-extrabold text-[#002B72] flex items-center gap-2.5">
+                <span class="no-print w-7 h-7 rounded-full bg-[#002B72] text-white text-sm font-extrabold flex items-center justify-center shrink-0">1</span>
+                <span id="cards-title">Kartını ekle</span>
+              </h3>
+              <button id="btn-clear-cards" onclick="clearAllCards()"
+                class="hidden no-print px-2.5 py-2 text-xs font-semibold text-[#DC2626] hover:underline">
+                Hepsini sil
               </button>
             </div>
 
-            <input type="range" id="budget-slider" min="0" max="400000" step="1000" value="145000"
-              oninput="handleBudgetChange(this.value)" class="w-full no-print" />
-
-            <div class="no-print flex justify-between text-[11px] font-medium text-[#4A5E7A] mt-1.5">
-              <span>0 TL</span>
-              <span id="slider-min-marker" class="text-[#D97706] font-semibold">Asgari: 0 TL</span>
-              <span id="slider-max-marker">Toplam: 0 TL</span>
-            </div>
-            <p class="no-print mt-3 text-[11px] text-[#4A5E7A] bg-[#F2F6FC] border border-[#D6E2F0] rounded-lg px-3 py-2 flex items-start gap-1.5 leading-relaxed">
-              <i data-lucide="info" class="w-3.5 h-3.5 text-[#0072CE] shrink-0 mt-0.5"></i>
-              <span>Yeni harcamalarınızı ayrı tutup yalnızca mevcut borçları eritmeye ayırabileceğiniz <strong>net aylık tutarı</strong> girin.</span>
-            </p>
-            <div id="budget-warning-box" class="hidden mt-3 p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-[#DC2626] flex items-start gap-2">
-              <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0 mt-0.5 text-[#DC2626]"></i>
-              <span id="budget-warning-text">Bütçeniz toplam asgari tutarın altında kalıyor. Eksik kalan asgari kısma gecikme faizi işler.</span>
-            </div>
-          </div>
-
-          <!-- Card Portfolio Manager -->
-          <div class="bg-white rounded-2xl p-5 shadow-sm border border-[#D6E2F0]">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-              <h3 class="text-base font-bold text-[#002D72] flex items-center gap-2">
-                <i data-lucide="credit-card" class="w-4 h-4 text-[#0072CE]"></i>
-                Kredi Kartlarınız
-              </h3>
-              <div class="flex items-center gap-1.5 no-print">
-                <button onclick="loadSampleCards()"
-                  class="px-2.5 py-1 text-xs font-semibold bg-[#E6EFFA] hover:bg-[#D6E2F0] text-[#0052A5] rounded-lg transition-colors">
-                  Örnek Kartları Yükle
-                </button>
-                <button onclick="clearAllCards()"
-                  class="px-2.5 py-1 text-xs font-semibold bg-red-50 hover:bg-red-100 text-[#DC2626] rounded-lg transition-colors">
-                  Temizle
-                </button>
-              </div>
-            </div>
-
             <!-- Cards List -->
-            <div id="cards-list" class="space-y-3 mb-5">
+            <div id="cards-list" class="hidden space-y-3 mb-4">
               <!-- Populated by JS -->
             </div>
 
+            <button type="button" id="btn-add-card" onclick="openCardForm()"
+              class="hidden no-print w-full py-3 rounded-xl border-2 border-dashed border-[#0053FA]/50 hover:border-[#0053FA] hover:bg-[#F2F6FC] text-[#0053FA] text-sm font-bold transition-colors">
+              + Başka kart ekle
+            </button>
+
             <!-- Add / Edit Card Form -->
-            <form id="card-form" onsubmit="handleCardSubmit(event)" class="bg-[#F2F6FC] p-4 rounded-xl border border-[#D6E2F0] space-y-3 no-print">
-              <div class="flex items-center justify-between">
-                <h4 id="form-title" class="text-xs font-bold uppercase tracking-wider text-[#002D72]">Yeni Kart Ekle</h4>
-                <button type="button" id="btn-cancel-edit" onclick="cancelEdit()" class="hidden text-xs font-semibold text-[#DC2626] hover:underline">
+            <form id="card-form" onsubmit="handleCardSubmit(event)" class="space-y-3 no-print">
+              <div id="form-header" class="hidden flex items-center justify-between pt-1">
+                <h4 id="form-title" class="text-sm font-bold text-[#002B72]">Yeni kart</h4>
+                <button type="button" id="btn-cancel-edit" onclick="cancelEdit()" class="px-2 py-2 text-xs font-semibold text-[#DC2626] hover:underline">
                   Vazgeç
                 </button>
               </div>
               <input type="hidden" id="edit-card-id" value="" />
 
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="grid grid-cols-2 gap-3 items-end">
                 <div>
-                  <label class="block text-[11px] font-semibold text-[#4A5E7A] mb-1">Kart Adı</label>
-                  <input type="text" id="input-card-name" required placeholder="Örn: Worldcard"
-                    class="w-full px-3 py-2 text-sm bg-white border border-[#D6E2F0] rounded-lg focus:ring-2 focus:ring-[#0072CE] outline-none text-[#0D1B3E]" />
+                  <label for="input-card-name" class="block text-xs font-semibold text-[#4A5E7A] mb-1">Kart adı</label>
+                  <input type="text" id="input-card-name" required placeholder="Worldcard" autocomplete="off"
+                    class="w-full px-3 py-2.5 text-base sm:text-sm bg-white border border-[#B9CBE2] rounded-lg focus:ring-2 focus:ring-[#0072CE] outline-none text-[#0D1B3E]" />
                 </div>
                 <div>
-                  <label id="label-card-day" for="input-card-day" class="block text-[11px] font-semibold text-[#4A5E7A] mb-1">Hesap Kesim Günü (1-31)</label>
-                  <input type="number" id="input-card-day" min="1" max="31" required placeholder="Örn: 15"
-                    class="w-full px-3 py-2 text-sm bg-white border border-[#D6E2F0] rounded-lg focus:ring-2 focus:ring-[#0072CE] outline-none text-[#0D1B3E]" />
+                  <label for="input-card-debt" class="block text-xs font-semibold text-[#4A5E7A] mb-1">Dönem borcu (TL)</label>
+                  <input type="text" inputmode="numeric" id="input-card-debt" required placeholder="65.000" autocomplete="off"
+                    oninput="formatMoneyInput(event)"
+                    class="w-full px-3 py-2.5 text-base sm:text-sm bg-white border border-[#B9CBE2] rounded-lg focus:ring-2 focus:ring-[#0072CE] outline-none text-[#0D1B3E]" />
+                </div>
+                <div>
+                  <label for="input-card-limit" class="block text-xs font-semibold text-[#4A5E7A] mb-1">Kart limiti (TL)</label>
+                  <input type="text" inputmode="numeric" id="input-card-limit" required placeholder="150.000" autocomplete="off"
+                    oninput="formatMoneyInput(event)"
+                    class="w-full px-3 py-2.5 text-base sm:text-sm bg-white border border-[#B9CBE2] rounded-lg focus:ring-2 focus:ring-[#0072CE] outline-none text-[#0D1B3E]" />
+                </div>
+                <div>
+                  <label id="label-card-day" for="input-card-day" class="block text-xs font-semibold text-[#4A5E7A] mb-1">Hesap kesim günü</label>
+                  <input type="number" inputmode="numeric" id="input-card-day" min="1" max="31" required placeholder="15"
+                    class="w-full px-3 py-2.5 text-base sm:text-sm bg-white border border-[#B9CBE2] rounded-lg focus:ring-2 focus:ring-[#0072CE] outline-none text-[#0D1B3E]" />
                 </div>
               </div>
 
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label class="block text-[11px] font-semibold text-[#4A5E7A] mb-1">Kart Limiti (TL)</label>
-                  <input type="number" id="input-card-limit" min="1000" step="1000" required placeholder="150000"
-                    class="w-full px-3 py-2 text-sm bg-white border border-[#D6E2F0] rounded-lg focus:ring-2 focus:ring-[#0072CE] outline-none text-[#0D1B3E]" />
+              <details id="card-extra">
+                <summary class="py-2 text-sm font-semibold text-[#0053FA] cursor-pointer">Son ödeme tarihi, nakit avans veya ek hesap</summary>
+                <div class="pt-1 pb-2 space-y-3">
+                  <div id="due-date-field">
+                    <label for="input-card-due" class="block text-xs font-semibold text-[#4A5E7A] mb-1">Ekstrendeki son ödeme tarihi (isteğe bağlı)</label>
+                    <input type="date" id="input-card-due"
+                      class="w-full px-3 py-2.5 text-base sm:text-sm bg-white border border-[#B9CBE2] rounded-lg focus:ring-2 focus:ring-[#0072CE] outline-none text-[#0D1B3E]" />
+                    <p class="text-xs text-[#4A5E7A] mt-1">Boş bırakırsan ödeme tarihi, kesim gününden 10 gün sonrası olarak tahmin edilir.</p>
+                  </div>
+
+                  <label class="flex items-center gap-2.5 py-1 text-sm text-[#0D1B3E] cursor-pointer">
+                    <input type="checkbox" id="input-card-cash" class="w-5 h-5 shrink-0 accent-[#0053FA]" />
+                    <span>Nakit avans borcu (sabit %4,08 akdi faiz)</span>
+                  </label>
+
+                  <label class="flex items-center gap-2.5 py-1 text-sm text-[#0D1B3E] cursor-pointer">
+                    <input type="checkbox" id="input-card-kmh" onchange="syncCardDateFields()" class="w-5 h-5 shrink-0 accent-[#0053FA]" />
+                    <span>KMH / ek hesap borcu (aylık zorunlu ödeme: faiz + vergi)</span>
+                  </label>
                 </div>
-                <div>
-                  <label class="block text-[11px] font-semibold text-[#4A5E7A] mb-1">Güncel Dönem Borcu (TL)</label>
-                  <input type="number" id="input-card-debt" min="0" step="1" required placeholder="65000"
-                    class="w-full px-3 py-2 text-sm bg-white border border-[#D6E2F0] rounded-lg focus:ring-2 focus:ring-[#0072CE] outline-none text-[#0D1B3E]" />
-                </div>
-              </div>
-
-              <div id="due-date-field">
-                <label for="input-card-due" class="block text-[11px] font-semibold text-[#4A5E7A] mb-1">Ekstrenizdeki Son Ödeme Tarihi (isteğe bağlı)</label>
-                <input type="date" id="input-card-due"
-                  class="w-full px-3 py-2 text-sm bg-white border border-[#D6E2F0] rounded-lg focus:ring-2 focus:ring-[#0072CE] outline-none text-[#0D1B3E]" />
-                <p class="text-[11px] text-[#4A5E7A] mt-1">Boş bırakırsan ödeme tarihi, kesim gününden 10 gün sonrası olarak tahmin edilir.</p>
-              </div>
-
-              <label class="flex items-center gap-2 text-xs text-[#0D1B3E] cursor-pointer pt-1">
-                <input type="checkbox" id="input-card-cash" class="rounded border-[#D6E2F0] text-[#0052A5] focus:ring-[#0072CE]" />
-                <span>Nakit Avans borcu (Sabit %4,08 akdi faiz)</span>
-              </label>
-
-              <label class="flex items-center gap-2 text-xs text-[#0D1B3E] cursor-pointer">
-                <input type="checkbox" id="input-card-kmh" onchange="syncCardDateFields()" class="rounded border-[#D6E2F0] text-[#0052A5] focus:ring-[#0072CE]" />
-                <span>KMH / ek hesap borcu (aylık zorunlu ödeme: faiz + vergi)</span>
-              </label>
+              </details>
 
               <button type="submit" id="btn-submit-card"
-                class="w-full py-2.5 bg-[#0052A5] hover:bg-[#002D72] text-white text-sm font-bold rounded-xl transition-colors flex items-center justify-center gap-2 shadow-sm">
-                <i data-lucide="plus-circle" class="w-4 h-4"></i>
-                Yeni Kart Ekle
+                class="w-full py-3 bg-[#0053FA] hover:bg-[#002B72] text-white text-base font-bold rounded-xl transition-colors">
+                Kartı ekle
               </button>
+              <p class="text-xs text-[#4A5E7A] text-center">Bilgilerin tarayıcında kalır, bize gönderilmez.</p>
             </form>
+
+            <button type="button" id="btn-load-samples" onclick="loadSampleCards()"
+              class="hidden no-print w-full mt-1 py-2 text-sm font-semibold text-[#0053FA] hover:underline">
+              Önce örnek kartlarla dene
+            </button>
+          </div>
+
+          <!-- 2. Bütçe -->
+          <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-[#D6E2F0]">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <label for="budget-input" class="text-lg font-extrabold text-[#002B72] flex items-center gap-2.5">
+                <span class="no-print w-7 h-7 rounded-full bg-[#002B72] text-white text-sm font-extrabold flex items-center justify-center shrink-0">2</span>
+                Aylık bütçeni yaz
+              </label>
+              <span id="budget-status-pill"></span>
+            </div>
+
+            <div class="flex items-center gap-2 mb-3">
+              <div class="relative flex-1 min-w-0">
+                <input type="text" inputmode="numeric" id="budget-input" autocomplete="off"
+                  oninput="formatMoneyInput(event); handleBudgetChange(parseMoney(this.value))" onblur="renderAll()"
+                  class="w-full pl-4 pr-10 py-2.5 text-lg font-extrabold text-[#0D1B3E] bg-white border border-[#B9CBE2] rounded-xl focus:ring-2 focus:ring-[#0072CE] outline-none" />
+                <span class="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-bold text-[#4A5E7A]">TL</span>
+              </div>
+              <button onclick="setBudgetToMin()"
+                class="no-print px-3.5 py-3.5 text-xs font-bold bg-[#E6EFFA] hover:bg-[#D6E2F0] text-[#002B72] rounded-xl transition-colors whitespace-nowrap">
+                Asgariye eşitle
+              </button>
+            </div>
+
+            <input type="range" id="budget-slider" min="0" max="400000" step="1000" value="145000" aria-label="Aylık bütçe"
+              oninput="handleBudgetChange(this.value)" class="w-full no-print" />
+
+            <div class="no-print flex justify-between text-xs font-medium text-[#4A5E7A] mt-1.5">
+              <span>0 TL</span>
+              <span id="slider-min-marker" class="text-[#B45309] font-semibold">Asgari: 0 TL</span>
+              <span id="slider-max-marker">Toplam: 0 TL</span>
+            </div>
+            <p id="budget-hint" class="no-print mt-3 text-xs leading-relaxed text-[#4A5E7A]"></p>
+            <div id="budget-warning-box" class="hidden mt-3 p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-[#DC2626] flex items-start gap-2">
+              <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0 mt-0.5 text-[#DC2626]"></i>
+              <span id="budget-warning-text">Bütçen toplam asgari tutarın altında kalıyor. Eksik kalan asgari kısma gecikme faizi işler.</span>
+            </div>
+            <button type="button" id="btn-see-plan" onclick="scrollToSection('results')"
+              class="lg:hidden no-print w-full mt-4 py-3 bg-[#0053FA] hover:bg-[#002B72] text-white text-base font-bold rounded-xl transition-colors">
+              Planımı gör
+            </button>
           </div>
         </div>
 
-        <!-- RIGHT COLUMN (7 cols): Exact Payment Action Plan + 6-Month Schedule + Chart -->
-        <div class="lg:col-span-7 space-y-6 print-new-page">
+        <!-- 3. Sonuç -->
+        <div id="results" class="lg:col-span-7 space-y-5 min-w-0 print-new-page">
+
+          <div class="bg-[#002B72] text-white rounded-2xl p-4 sm:p-5 shadow-sm print-summary print-break-avoid">
+            <h3 class="text-lg font-extrabold flex items-center gap-2.5 mb-4">
+              <span class="no-print w-7 h-7 rounded-full bg-white text-[#002B72] text-sm font-extrabold flex items-center justify-center shrink-0">3</span>
+              <span id="results-title">Sonucun</span>
+            </h3>
+
+            <!-- Örnek kartlar hesaptayken görünür -->
+            <div id="sample-notice" class="hidden no-print mb-4 p-3.5 rounded-xl bg-white text-[#002B72] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <p class="text-sm"><strong>Bu rakamlar örnek.</strong> <span id="sample-notice-text"></span></p>
+              <button onclick="startWithOwnCards()"
+                class="px-4 py-2.5 rounded-xl bg-[#0053FA] hover:bg-[#002B72] text-white text-sm font-bold transition-colors whitespace-nowrap">
+                Kendi kartımı gir
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-x-4 gap-y-4 print-grid-4">
+              <div>
+                <p class="text-xs text-blue-100">Toplam borç</p>
+                <p id="hero-total-debt" class="text-xl sm:text-2xl font-extrabold text-white mt-0.5">0 TL</p>
+                <p id="hero-card-count" class="text-xs text-blue-200 mt-0.5">0 kart</p>
+              </div>
+              <div>
+                <p class="text-xs text-blue-100">Bu ay asgari ödeme</p>
+                <p id="hero-total-min" class="text-xl sm:text-2xl font-extrabold text-amber-300 mt-0.5">0 TL</p>
+                <p class="text-xs text-blue-200 mt-0.5">Gecikmeye düşmemek için alt sınır</p>
+              </div>
+              <div class="pt-4 border-t border-white/15">
+                <p class="text-xs text-blue-100">6 ayda daha az faiz + vergi (tahmini)</p>
+                <p id="hero-six-month-savings" class="text-xl sm:text-2xl font-extrabold text-emerald-300 mt-0.5">0 TL</p>
+                <p id="hero-savings-basis" class="text-xs text-blue-200 mt-0.5"></p>
+              </div>
+              <div class="pt-4 border-t border-white/15">
+                <p class="text-xs text-blue-100">Aylık vergi yükü (KKDF + BSMV)</p>
+                <p id="hero-tax-leak" class="text-xl sm:text-2xl font-extrabold text-red-200 mt-0.5">0 TL</p>
+                <p class="text-xs text-blue-200 mt-0.5">Faize eklenen %30 yasal vergi</p>
+              </div>
+            </div>
+
+            <div class="no-print flex flex-wrap items-center justify-between gap-2 mt-4 pt-4 border-t border-white/15 text-xs">
+              <span class="text-blue-100">Hesapta kullanılan TCMB dilimi</span>
+              <div class="inline-flex items-center bg-[#001F52] p-1 rounded-full border border-white/15">
+                <button id="btn-bracket-dec2026" onclick="setBracketVersion('dec2026')"
+                  class="px-3 py-1.5 rounded-full font-semibold transition-all bg-[#0072CE] text-white shadow-sm">
+                  Aralık 2026
+                </button>
+                <button id="btn-bracket-jan2027" onclick="setBracketVersion('jan2027')"
+                  class="px-3 py-1.5 rounded-full font-semibold transition-all text-blue-200 hover:text-white">
+                  Ocak 2027
+                </button>
+              </div>
+            </div>
+          </div>
 
           <!-- Exact Payment Action Plan Card (Live Paywall + Dynamic Cloudflare Verification) -->
           <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-[#D6E2F0] relative overflow-hidden">
@@ -686,9 +677,9 @@
               <div>
                 <h3 class="text-base sm:text-lg font-extrabold text-[#002D72] flex items-center gap-2">
                   <i data-lucide="list-checks" class="w-5 h-5 text-[#0072CE]"></i>
-                  6 Aylık Ödeme Sırası ve Aksiyon Planı
+                  6 aylık ödeme planın
                 </h3>
-                <p class="text-xs text-[#4A5E7A] mt-0.5">Her ay hangi karta kaç TL yatıracağınızı tek tek hesaplar; Excel ve kafa karışıklığına son verir.</p>
+                <p class="text-xs text-[#4A5E7A] mt-0.5">Her ay hangi karta kaç TL yatıracağını tek tek gör.</p>
               </div>
               <button id="btn-print-plan" onclick="window.print()" class="hidden no-print inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#E6EFFA] hover:bg-[#D6E2F0] text-[#002D72] text-xs font-bold transition-colors">
                 <i data-lucide="printer" class="w-3.5 h-3.5"></i>
@@ -697,9 +688,10 @@
             </div>
 
             <!-- Action Plan + 6-Month Schedule Content Wrapper -->
-            <p class="text-xs text-[#4A5E7A] mb-2">Tahmini hesaplamadır. Ödeme yapmadan önce ekstrenizdeki tutarları esas alın.</p>
-        <div id="action-plan-wrapper" class="relative min-h-[470px]">
-              <div id="action-plan-content" class="space-y-6 transition-all duration-300">
+            <p class="text-xs text-[#4A5E7A] mb-2">Tahmini hesaplamadır. Ödeme yapmadan önce ekstrendeki tutarları esas al.</p>
+        <!-- Kilitliyken yüksekliği satın alma kutusu belirler, arkadaki plan taşan kısmından kesilir -->
+        <div id="action-plan-wrapper" class="grid grid-cols-1">
+              <div id="action-plan-content" class="col-start-1 row-start-1 min-w-0 space-y-6">
                 <!-- Month 1 Card-by-Card Plan -->
                 <div>
                   <h4 class="text-xs font-bold uppercase tracking-wider text-[#0052A5] mb-2.5 flex items-center gap-1.5">
@@ -729,8 +721,8 @@
               </div>
 
               <!-- Live Paywall Overlay -->
-              <div id="paywall-overlay" class="absolute inset-0 z-20 flex items-center justify-center p-4 bg-[#F2F6FC]/70 backdrop-blur-[3px] rounded-xl no-print">
-                <div class="bg-[#002D72] text-white p-6 rounded-2xl shadow-2xl border border-[#0052A5] max-w-md w-full text-center">
+              <div id="paywall-overlay" class="col-start-1 row-start-1 z-20 flex items-center justify-center py-6 sm:p-8 bg-[#F2F6FC]/70 rounded-xl no-print">
+                <div class="bg-[#002B72] text-white p-5 sm:p-6 rounded-2xl shadow-2xl max-w-md w-full text-center">
                   <div class="w-12 h-12 rounded-2xl bg-white p-1.5 flex items-center justify-center mx-auto mb-3 shadow-md">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" class="w-full h-full" aria-hidden="true">
                       <path d="M50 6 L14 21 V48 C14 71 29 86 50 94 Z" fill="#002D72"/>
@@ -754,12 +746,13 @@
 
                   <!-- Shopier Checkout Link -->
                   <a href="https://shopier.com/54477506" target="_blank" rel="noopener noreferrer"
-                    class="mt-4 w-full py-3 px-4 rounded-xl bg-[#0072CE] hover:bg-[#0052A5] text-white font-extrabold text-sm transition-colors shadow-lg inline-flex items-center justify-center gap-2">
+                    onclick="document.getElementById('unlock-details').open = true"
+                    class="mt-4 w-full py-3 px-4 rounded-xl bg-[#0053FA] hover:bg-[#0045D1] text-white font-extrabold text-base transition-colors shadow-lg inline-flex items-center justify-center gap-2">
                     <i data-lucide="shield-check" class="w-4 h-4"></i>
-                    Planı Aç — 199 TL (Shopier)
+                    Planı aç, 199 TL
                   </a>
-                  <p class="text-[11px] text-blue-200 font-medium mt-2">
-                    Tek Seferlik Ödeme • Abonelik Yok • Ömür Boyu Erişim
+                  <p class="text-xs text-blue-100 mt-2">
+                    Shopier ile tek seferlik ödeme. Abonelik yok, ömür boyu erişim.
                   </p>
                   <p class="text-xs text-white mt-3 flex flex-wrap justify-center gap-x-4 gap-y-1">
                     <a href="#iade" onclick="openInfo('iade')" class="underline underline-offset-2 py-1">14 gün içinde iade</a>
@@ -768,27 +761,27 @@
                   </p>
 
                   <!-- Dynamic Email + Order ID Unlock Form -->
-                  <div class="mt-4 pt-4 border-t border-white/15">
-                    <p class="text-[11px] font-semibold text-blue-100 mb-2">Satın Aldım — Erişimimi Aç</p>
-                    <form onsubmit="handleUnlockSubmit(event)" class="space-y-2">
-                      <input type="email" id="unlock-email-input" required placeholder="Shopier e-posta adresiniz" autocomplete="email"
-                        class="w-full px-3 py-2 text-xs font-semibold text-[#0D1B3E] bg-white rounded-xl outline-none focus:ring-2 focus:ring-[#0072CE]" />
+                  <details id="unlock-details" class="mt-3 pt-2 border-t border-white/15">
+                    <summary class="py-2 text-sm font-bold text-white cursor-pointer">Satın aldım, planımı aç</summary>
+                    <form onsubmit="handleUnlockSubmit(event)" class="space-y-2 mt-1">
+                      <input type="email" id="unlock-email-input" required placeholder="Shopier'deki e-posta adresin" aria-label="Shopier'deki e-posta adresin" autocomplete="email"
+                        class="w-full px-3 py-2.5 text-base sm:text-sm font-semibold text-[#0D1B3E] bg-white rounded-xl outline-none focus:ring-2 focus:ring-[#0072CE]" />
                       <div class="flex flex-col sm:flex-row gap-2">
-                        <input type="text" id="unlock-order-input" required placeholder="Sipariş No (Örn: 123456789)" autocomplete="off"
-                          class="w-full sm:flex-1 min-w-0 px-3 py-2 text-xs font-bold text-[#0D1B3E] bg-white rounded-xl outline-none focus:ring-2 focus:ring-[#0072CE]" />
+                        <input type="text" id="unlock-order-input" required placeholder="Sipariş numaran" aria-label="Sipariş numaran" autocomplete="off"
+                          class="w-full sm:flex-1 min-w-0 px-3 py-2.5 text-base sm:text-sm font-semibold text-[#0D1B3E] bg-white rounded-xl outline-none focus:ring-2 focus:ring-[#0072CE]" />
                         <button type="submit" id="unlock-submit-btn"
-                          class="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-bold transition-colors whitespace-nowrap">
+                          class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-sm font-bold transition-colors whitespace-nowrap">
                           Kilidi Aç
                         </button>
                       </div>
                     </form>
                     <p id="unlock-error" class="hidden text-[11px] font-semibold text-red-300 mt-2">
-                      E-posta veya sipariş numarası eşleşmedi. Lütfen Shopier sipariş onayındaki bilgileri kontrol edin.
+                      E-posta veya sipariş numarası eşleşmedi. Shopier sipariş onayındaki bilgileri kontrol et.
                     </p>
                     <p class="text-[11px] text-blue-100 mt-2">
                       Planın açılmıyorsa <a href="#iletisim" onclick="openInfo('iletisim')" class="underline underline-offset-2 text-white">bize yaz</a>.
                     </p>
-                  </div>
+                  </details>
                 </div>
               </div>
             </div>
@@ -1101,6 +1094,8 @@
     // 1. CONSTANTS, API ENDPOINT & TURKISH BANKING RULES
     // -------------------------------------------------------------------------
     const STORAGE_KEY = 'kartkalkani_cards_v3';
+    const BUDGET_STORAGE_KEY = 'kartkalkani_budget_v1';
+    const SAMPLE_BUDGET = 145000;
     const UNLOCK_STORAGE_KEY = 'kartkalkani_unlocked_v1';
     const VERIFY_API_URL = 'https://kartkalkani-api.yavuzhanfindikgil.workers.dev/verify';
     const TAX_MULTIPLIER = 1.30; // %15 KKDF + %15 BSMV = 1.30x on interest
@@ -1141,7 +1136,9 @@
     // -------------------------------------------------------------------------
     let state = {
       cards: [],
-      budget: 145000,
+      budget: SAMPLE_BUDGET,
+      isBudgetSet: false, // kullanıcı kendi tutarını yazdıysa true
+      isFormOpen: false, // kendi kartları varken form yalnızca istenince açılır
       bracketVersion: 'dec2026',
       isUnlocked: false,
       activeTab: 'optimizer',
@@ -1164,6 +1161,35 @@
         minimumFractionDigits: decimals,
         maximumFractionDigits: decimals
       }).format(rate);
+    }
+
+    function formatNumber(amount) {
+      return Math.round(amount).toLocaleString('tr-TR');
+    }
+
+    // "65.000,50" -> 65001; nokta binlik ayracıdır
+    function parseMoney(text) {
+      const [whole, cents = ''] = String(text).replace(/[^\d,]/g, '').split(',');
+      return Math.round(parseFloat(`${whole || 0}.${cents || 0}`));
+    }
+
+    // Tutarı yazarken binlik ayraçlarını koyar, imleci yerinde tutar
+    function formatMoneyInput(e) {
+      const input = e.target;
+      let text = input.value;
+      // Yapıştırılan "65000.50" gibi bir tutarda son nokta kuruş ayracıdır
+      if (e.inputType === 'insertFromPaste') text = text.replace(/\.(\d{1,2})$/, ',$1');
+      const charsAfterCaret = text.slice(input.selectionStart).replace(/[^\d,]/g, '').length;
+      const [whole, cents] = text.replace(/[^\d,]/g, '').split(',');
+      const digits = whole.replace(/^0+(?=\d)/, '');
+      input.value = digits.replace(/\B(?=(\d{3})+$)/g, '.') + (cents === undefined ? '' : `,${cents.slice(0, 2)}`);
+
+      let caret = input.value.length;
+      for (let left = charsAfterCaret; left > 0 && caret > 0; caret--) {
+        if (input.value[caret - 1] !== '.') left--;
+      }
+      input.setSelectionRange(caret, caret);
+      input.setCustomValidity('');
     }
 
     function showToast(message, type = 'success') {
@@ -1587,21 +1613,18 @@
     function applyLockState() {
       const content = document.getElementById('action-plan-content');
       const overlay = document.getElementById('paywall-overlay');
-      const wrapper = document.getElementById('action-plan-wrapper');
       const printBtn = document.getElementById('btn-print-plan');
       const unlockedBadge = document.getElementById('unlocked-badge');
 
       const shouldLock = !state.isUnlocked && state.cards.length > 0;
 
       if (shouldLock) {
-        content.classList.add('blur-md', 'select-none', 'pointer-events-none', 'opacity-60', 'no-print');
+        content.classList.add('blur-md', 'select-none', 'pointer-events-none', 'opacity-60', 'no-print', 'h-0', 'min-h-full', 'overflow-hidden');
         overlay.classList.remove('hidden');
-        wrapper.classList.add('min-h-[470px]');
         printBtn.classList.add('hidden');
       } else {
-        content.classList.remove('blur-md', 'select-none', 'pointer-events-none', 'opacity-60', 'no-print');
+        content.classList.remove('blur-md', 'select-none', 'pointer-events-none', 'opacity-60', 'no-print', 'h-0', 'min-h-full', 'overflow-hidden');
         overlay.classList.add('hidden');
-        wrapper.classList.remove('min-h-[470px]');
         if (state.isUnlocked) {
           printBtn.classList.remove('hidden');
         } else {
@@ -1628,7 +1651,7 @@
       const orderId = (orderInput.value || '').trim().replace(/^#/, '');
 
       if (!email || !orderId) {
-        err.textContent = 'Lütfen e-posta adresinizi ve sipariş numaranızı girin.';
+        err.textContent = 'E-posta adresini ve sipariş numaranı yaz.';
         err.classList.remove('hidden');
         return;
       }
@@ -1654,13 +1677,13 @@
           orderInput.value = '';
           applyLockState();
           lucide.createIcons();
-          showToast('Siparişiniz doğrulandı! 6 aylık planınız açıldı.');
+          showToast('Siparişin doğrulandı, 6 aylık planın açıldı.');
         } else {
-          err.textContent = 'E-posta veya sipariş numarası eşleşmedi. Lütfen Shopier sipariş onayındaki bilgileri kontrol edin.';
+          err.textContent = 'E-posta veya sipariş numarası eşleşmedi. Shopier sipariş onayındaki bilgileri kontrol et.';
           err.classList.remove('hidden');
         }
       } catch (ex) {
-        err.textContent = 'Bağlantı hatası oluştu. Lütfen tekrar deneyin.';
+        err.textContent = 'Bağlantı hatası oluştu. Tekrar dene.';
         err.classList.remove('hidden');
       } finally {
         btn.disabled = false;
@@ -1674,12 +1697,16 @@
     function renderAll() {
       const totalDebt = state.cards.reduce((s, c) => s + c.debt, 0);
       const totalMin = state.cards.reduce((s, c) => s + getMinPayment(c), 0);
+      const isSample = isSampleList();
+      if (!state.isBudgetSet) state.budget = isSample ? SAMPLE_BUDGET : Math.ceil(totalMin);
 
       const slider = document.getElementById('budget-slider');
       const maxSlider = Math.max(50000, Math.ceil(totalDebt / 10000) * 10000);
       slider.max = maxSlider;
       slider.value = Math.min(state.budget, maxSlider);
-      document.getElementById('budget-input').value = state.budget;
+      const budgetInput = document.getElementById('budget-input');
+      // Yazarken alanı ezme, yoksa imleç kayar ve alan boşaltılamaz
+      if (document.activeElement !== budgetInput) budgetInput.value = formatNumber(state.budget);
       document.getElementById('slider-min-marker').textContent = `Asgari: ${formatTL(totalMin)}`;
       document.getElementById('slider-max-marker').textContent = `Toplam: ${formatTL(totalDebt)}`;
 
@@ -1687,13 +1714,17 @@
       const statusPill = document.getElementById('budget-status-pill');
       if (state.cards.length > 0 && state.budget < totalMin) {
         warningBox.classList.remove('hidden');
-        statusPill.textContent = 'Asgari Altı';
-        statusPill.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-red-100 text-[#DC2626]';
+        statusPill.textContent = 'Asgarinin altında';
+        statusPill.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full whitespace-nowrap bg-red-100 text-[#DC2626]';
       } else {
         warningBox.classList.add('hidden');
-        statusPill.textContent = state.budget >= totalDebt && totalDebt > 0 ? 'Tam Kapanış' : 'Plan Hazır';
-        statusPill.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#E6EFFA] text-[#0052A5]';
+        const coversDebt = state.budget >= totalDebt && totalDebt > 0;
+        statusPill.textContent = isSample ? 'Örnek' : 'Borcun tamamı';
+        statusPill.className = `${isSample || coversDebt ? '' : 'hidden '}text-xs font-bold px-2.5 py-0.5 rounded-full whitespace-nowrap bg-[#E6EFFA] text-[#0052A5]`;
       }
+      document.getElementById('budget-hint').textContent = state.isBudgetSet || isSample || state.cards.length === 0
+        ? 'Yeni harcamalarını ayrı tut, yalnızca mevcut borcuna ayırabileceğin tutarı yaz.'
+        : 'Başlangıç için asgari toplamını yazdık. Borcuna her ay ayırabileceğin tutarla değiştir.';
 
       const plan = computeOptimizedPlan(state.cards, state.budget, state.bracketVersion);
       const schedule = computeSixMonthSchedule(state.cards, state.budget, state.bracketVersion);
@@ -1706,7 +1737,7 @@
       const savingsVsMin = isUnderMin ? 0 : Math.max(0, simMin.totalInterestPaid - simOpt.totalInterestPaid);
 
       document.getElementById('hero-total-debt').textContent = formatTL(totalDebt);
-      document.getElementById('hero-card-count').textContent = `${state.cards.length} kayıtlı kart`;
+      document.getElementById('hero-card-count').textContent = `${state.cards.length} ${isSample ? 'örnek ' : ''}kart`;
       document.getElementById('hero-total-min').textContent = formatTL(totalMin);
       document.getElementById('hero-tax-leak').textContent = formatTL(totalMonthlyTaxLeak);
       document.getElementById('hero-six-month-savings').textContent = formatTL(savingsVsMin);
@@ -1714,8 +1745,16 @@
         ? 'Kart ekleyince hesaplanır'
         : isUnderMin
           ? 'Bütçen asgari tutarların altında'
-          : `Her ay yalnızca asgari yerine ${formatTL(state.budget)} ayırırsan`;
+          : savingsVsMin < 1
+            ? 'Bütçeni asgarinin üstüne çıkarınca hesaplanır'
+            : `Her ay yalnızca asgari yerine ${formatTL(state.budget)} ayırırsan`;
       document.getElementById('sample-notice').classList.toggle('hidden', !state.cards.some(isSampleCard));
+      document.getElementById('sample-notice-text').textContent = isSample
+        ? `${state.cards.length} örnek kart ve ayda ${formatTL(state.budget)} bütçeyle hesaplandı, senin borcun değil.`
+        : 'Hesapta kendi kartlarının yanında örnek kartlar da var.';
+      document.getElementById('results-title').textContent = isSample ? 'Örnek sonuç' : 'Sonucun';
+      document.getElementById('btn-see-plan').textContent = isSample ? 'Örnek planı gör' : 'Planımı gör';
+      renderCardForm();
 
       renderCardsList();
       renderActionPlan(plan);
@@ -1725,14 +1764,29 @@
       lucide.createIcons();
     }
 
+    // Kendi kartı olmayan ziyaretçi formu açık görür; kartı olan önce listesini görür
+    function renderCardForm() {
+      const hasOwnCards = state.cards.length > 0 && !isSampleList();
+      const isEditing = document.getElementById('edit-card-id').value !== '';
+      const isOpen = !hasOwnCards || state.isFormOpen;
+      const setHidden = (id, isHidden) => document.getElementById(id).classList.toggle('hidden', isHidden);
+
+      setHidden('card-form', !isOpen);
+      setHidden('form-header', !hasOwnCards);
+      setHidden('btn-add-card', isOpen);
+      setHidden('btn-clear-cards', !hasOwnCards);
+      setHidden('btn-load-samples', state.cards.length > 0);
+      document.getElementById('cards-title').textContent = hasOwnCards ? 'Kartların' : 'Kartını ekle';
+      document.getElementById('form-title').textContent = isEditing ? 'Kartı düzenle' : 'Yeni kart';
+      document.getElementById('btn-submit-card').textContent = isEditing ? 'Değişiklikleri kaydet' : 'Kartı ekle';
+    }
+
     function renderCardsList() {
       const container = document.getElementById('cards-list');
-      if (state.cards.length === 0) {
-        container.innerHTML = `
-          <div class="text-center py-6 px-4 rounded-xl bg-[#F2F6FC] border border-dashed border-[#D6E2F0]">
-            <p class="text-sm font-semibold text-[#002D72]">Henüz kart eklemediniz.</p>
-            <p class="text-xs text-[#4A5E7A] mt-1">Aşağıdaki formdan kartınızı ekleyin veya "Örnek Kartları Yükle" butonuna tıklayın.</p>
-          </div>`;
+      const isEmpty = state.cards.length === 0 || isSampleList();
+      container.classList.toggle('hidden', isEmpty);
+      if (isEmpty) {
+        container.innerHTML = '';
         return;
       }
 
@@ -1755,7 +1809,7 @@
                   Limit: ${formatTL(card.limit)} • Asgari: ${card.isKmh ? 'aylık faiz + vergi' : '%' + minRate * 100} • ${card.isKmh ? 'Faiz günü' : 'Kesim'}: Ayın ${Number(card.day)}. günü${!card.isKmh && getEnteredDueDate(card) ? ` • Son ödeme: ${formatShortDate(getEnteredDueDate(card))}` : ''}
                 </p>
               </div>
-              <div class="text-right">
+              <div class="text-right whitespace-nowrap">
                 <p class="text-sm font-extrabold text-[#0D1B3E]">${formatTL(card.debt)}</p>
                 <p class="text-[11px] font-semibold text-[#DC2626]">Vergili ${formatPercent(effRate, 2)}/ay</p>
               </div>
@@ -1768,8 +1822,8 @@
             <div class="flex items-center justify-between mt-2.5 pt-2 border-t border-[#E6EFFA] no-print">
               <span class="text-[11px] text-[#4A5E7A]">Limit Kullanımı: %${utilPct}</span>
               <div class="flex items-center gap-3">
-                <button onclick="editCard('${card.id}')" class="text-xs font-semibold text-[#0052A5] hover:text-[#002D72]">Düzenle</button>
-                <button onclick="deleteCard('${card.id}')" class="text-xs font-semibold text-[#DC2626] hover:underline">Sil</button>
+                <button onclick="editCard('${card.id}')" class="px-2 py-2 -my-1 text-sm font-semibold text-[#0053FA] hover:text-[#002B72]">Düzenle</button>
+                <button onclick="deleteCard('${card.id}')" class="px-2 py-2 -my-1 -mr-2 text-sm font-semibold text-[#DC2626] hover:underline">Sil</button>
               </div>
             </div>
           </div>
@@ -1780,7 +1834,7 @@
     function renderActionPlan(plan) {
       const container = document.getElementById('month1-plan-list');
       if (plan.length === 0) {
-        container.innerHTML = `<p class="text-sm text-[#4A5E7A] py-8 text-center">Ödeme planı oluşturmak için en az bir kart ekleyin.</p>`;
+        container.innerHTML = `<p class="text-sm text-[#4A5E7A] py-8 text-center">Ödeme planı için en az bir kart ekle.</p>`;
         return;
       }
 
@@ -2461,6 +2515,26 @@
       state.cards = JSON.parse(JSON.stringify(SAMPLE_CARDS));
     }
 
+    function saveBudget() {
+      try {
+        if (state.isBudgetSet) {
+          localStorage.setItem(BUDGET_STORAGE_KEY, String(state.budget));
+        } else {
+          localStorage.removeItem(BUDGET_STORAGE_KEY);
+        }
+      } catch (e) {}
+    }
+
+    function loadBudget() {
+      try {
+        const saved = parseFloat(localStorage.getItem(BUDGET_STORAGE_KEY));
+        if (saved >= 0) {
+          state.budget = saved;
+          state.isBudgetSet = true;
+        }
+      } catch (e) {}
+    }
+
     // Örnek kart düzenlendiyse artık kullanıcının kartıdır
     function isSampleCard(card) {
       return SAMPLE_CARDS.some(s => (
@@ -2468,54 +2542,90 @@
       ));
     }
 
+    // Ekranda yalnızca örnek kartlar mı var?
+    function isSampleList() {
+      return state.cards.length > 0 && state.cards.every(isSampleCard);
+    }
+
+    function scrollToSection(id) {
+      document.getElementById(id).scrollIntoView({ block: 'start' });
+    }
+
+    function openCardForm() {
+      state.isFormOpen = true;
+      renderCardForm();
+      document.getElementById('input-card-name').focus();
+    }
+
+    // Listede kendi kartları da varsa örnekleri çıkarır
     function startWithOwnCards() {
-      state.cards = state.cards.filter(c => !isSampleCard(c));
-      saveCards();
-      cancelEdit();
-      renderAll();
-      document.getElementById('card-form').scrollIntoView({ block: 'start' });
+      if (!isSampleList()) {
+        state.cards = state.cards.filter(c => !isSampleCard(c));
+        saveCards();
+        renderAll();
+        return;
+      }
+      scrollToSection('cards-section');
       document.getElementById('input-card-name').focus({ preventScroll: true });
     }
 
     function loadSampleCards() {
       state.cards = JSON.parse(JSON.stringify(SAMPLE_CARDS));
-      state.budget = 145000;
+      state.isBudgetSet = false;
       saveCards();
+      saveBudget();
       renderAll();
       showToast('Örnek kredi kartları yüklendi.');
     }
 
     function clearAllCards() {
+      if (!window.confirm('Bütün kartların silinsin mi?')) return;
       state.cards = [];
+      state.isBudgetSet = false;
       saveCards();
+      saveBudget();
+      cancelEdit();
       renderAll();
-      showToast('Tüm kartlar temizlendi.', 'info');
+      showToast('Bütün kartlar silindi.', 'info');
     }
 
     function handleBudgetChange(val) {
       state.budget = Math.max(0, parseFloat(val) || 0);
+      state.isBudgetSet = true;
+      saveBudget();
       renderAll();
     }
 
+    // Bütçe, kullanıcı tutar yazana kadar asgari toplamını izler
     function setBudgetToMin() {
-      const totalMin = state.cards.reduce((s, c) => s + getMinPayment(c), 0);
-      state.budget = Math.ceil(totalMin);
-      renderAll();
-      showToast('Bütçe asgari ödeme tutarına eşitlendi.', 'info');
+      if (isSampleList()) {
+        handleBudgetChange(Math.ceil(state.cards.reduce((s, c) => s + getMinPayment(c), 0)));
+      } else {
+        state.isBudgetSet = false;
+        saveBudget();
+        renderAll();
+      }
+      showToast('Bütçen asgari ödeme tutarına eşitlendi.', 'info');
     }
 
     function handleCardSubmit(e) {
       e.preventDefault();
       const editId = document.getElementById('edit-card-id').value;
       const name = document.getElementById('input-card-name').value.trim();
-      const limit = Math.max(1000, parseFloat(document.getElementById('input-card-limit').value) || 0);
-      const debt = Math.max(0, parseFloat(document.getElementById('input-card-debt').value) || 0);
+      const limitInput = document.getElementById('input-card-limit');
+      const limit = parseMoney(limitInput.value);
+      const debt = parseMoney(document.getElementById('input-card-debt').value);
       const day = Math.min(31, Math.max(1, parseInt(document.getElementById('input-card-day').value, 10) || 1));
       const isCash = document.getElementById('input-card-cash').checked;
       const isKmh = document.getElementById('input-card-kmh').checked;
       const dueDate = isKmh ? '' : document.getElementById('input-card-due').value;
 
       if (!name) return;
+      if (limit < 1000) {
+        limitInput.setCustomValidity('Kart limiti en az 1.000 TL olmalı.');
+        limitInput.reportValidity();
+        return;
+      }
 
       if (editId) {
         const idx = state.cards.findIndex(c => c.id === editId);
@@ -2523,8 +2633,9 @@
           state.cards[idx] = { id: editId, name, limit, debt, day, dueDate, isCash, isKmh };
           showToast(`${name} güncellendi.`);
         }
-        cancelEdit();
       } else {
+        // İlk kendi kartıyla birlikte örnekler hesaptan çıkar
+        state.cards = state.cards.filter(c => !isSampleCard(c));
         state.cards.push({
           id: 'c_' + Date.now(),
           name,
@@ -2535,13 +2646,13 @@
           isCash,
           isKmh
         });
-        document.getElementById('card-form').reset();
-        syncCardDateFields();
-        showToast(`${name} listenize eklendi.`);
+        showToast(`${name} eklendi.`);
       }
 
       saveCards();
+      cancelEdit();
       renderAll();
+      scrollToSection('cards-section');
     }
 
     function editCard(id) {
@@ -2549,8 +2660,8 @@
       if (!card) return;
       document.getElementById('edit-card-id').value = card.id;
       document.getElementById('input-card-name').value = card.name;
-      document.getElementById('input-card-limit').value = card.limit;
-      document.getElementById('input-card-debt').value = card.debt;
+      document.getElementById('input-card-limit').value = formatNumber(card.limit);
+      document.getElementById('input-card-debt').value = formatNumber(card.debt);
       document.getElementById('input-card-day').value = card.day;
       document.getElementById('input-card-cash').checked = !!card.isCash;
       document.getElementById('input-card-kmh').checked = !!card.isKmh;
@@ -2558,16 +2669,14 @@
       document.getElementById('input-card-due').value = getEnteredDueDate(card) ? card.dueDate : '';
       syncCardDateFields();
 
-      document.getElementById('form-title').textContent = 'Kart Bilgilerini Güncelle';
-      document.getElementById('btn-submit-card').innerHTML = `<i data-lucide="save" class="w-4 h-4"></i> Değişiklikleri Kaydet`;
-      document.getElementById('btn-cancel-edit').classList.remove('hidden');
-      lucide.createIcons();
+      document.getElementById('card-extra').open = !!(card.isCash || card.isKmh || getEnteredDueDate(card));
+      openCardForm();
     }
 
     // KMH'de ekstre ve son ödeme tarihi yerine bankanın faiz tahsil günü vardır
     function syncCardDateFields() {
       const isKmh = document.getElementById('input-card-kmh').checked;
-      document.getElementById('label-card-day').textContent = isKmh ? 'Faiz Tahsil Günü (1-31)' : 'Hesap Kesim Günü (1-31)';
+      document.getElementById('label-card-day').textContent = isKmh ? 'Faiz tahsil günü' : 'Hesap kesim günü';
       document.getElementById('due-date-field').classList.toggle('hidden', isKmh);
       const dueInput = document.getElementById('input-card-due');
       dueInput.disabled = isKmh;
@@ -2580,14 +2689,14 @@
       document.getElementById('edit-card-id').value = '';
       document.getElementById('card-form').reset();
       syncCardDateFields();
-      document.getElementById('form-title').textContent = 'Yeni Kart Ekle';
-      document.getElementById('btn-submit-card').innerHTML = `<i data-lucide="plus-circle" class="w-4 h-4"></i> Yeni Kart Ekle`;
-      document.getElementById('btn-cancel-edit').classList.add('hidden');
-      lucide.createIcons();
+      document.getElementById('card-extra').open = false;
+      state.isFormOpen = false;
+      renderCardForm();
     }
 
     function deleteCard(id) {
       state.cards = state.cards.filter(c => c.id !== id);
+      if (document.getElementById('edit-card-id').value === id) cancelEdit();
       saveCards();
       renderAll();
       showToast('Kart silindi.', 'info');
@@ -2599,17 +2708,13 @@
       const btnJan = document.getElementById('btn-bracket-jan2027');
 
       if (version === 'dec2026') {
-        btnDec.className = 'px-3 py-1 rounded-full font-semibold transition-all bg-[#0072CE] text-white shadow-sm';
-        btnJan.className = 'px-3 py-1 rounded-full font-semibold transition-all text-blue-200 hover:text-white';
+        btnDec.className = 'px-3 py-1.5 rounded-full font-semibold transition-all bg-[#0072CE] text-white shadow-sm';
+        btnJan.className = 'px-3 py-1.5 rounded-full font-semibold transition-all text-blue-200 hover:text-white';
       } else {
-        btnJan.className = 'px-3 py-1 rounded-full font-semibold transition-all bg-[#0072CE] text-white shadow-sm';
-        btnDec.className = 'px-3 py-1 rounded-full font-semibold transition-all text-blue-200 hover:text-white';
+        btnJan.className = 'px-3 py-1.5 rounded-full font-semibold transition-all bg-[#0072CE] text-white shadow-sm';
+        btnDec.className = 'px-3 py-1.5 rounded-full font-semibold transition-all text-blue-200 hover:text-white';
       }
 
-      document.getElementById('bracket-badge').innerHTML = `
-        <i data-lucide="calendar" class="w-3.5 h-3.5 text-blue-300"></i>
-        <span>TCMB ${TCMB_BRACKETS[version].label} Dilimleri Geçerli</span>
-      `;
       renderAll();
       showToast(`TCMB ${TCMB_BRACKETS[version].label} faiz dilimleri uygulandı.`, 'info');
     }
@@ -2621,12 +2726,13 @@
         const btn = document.getElementById(`tab-btn-${t}`);
         if (t === tabName) {
           section.classList.remove('hidden');
-          btn.className = 'tab-btn flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 border-[#0072CE] text-white whitespace-nowrap transition-colors';
+          btn.className = 'tab-btn flex items-center gap-2 px-2.5 sm:px-4 py-3 text-[13px] sm:text-sm font-semibold border-b-2 border-white text-white whitespace-nowrap transition-colors';
         } else {
           section.classList.add('hidden');
-          btn.className = 'tab-btn flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 border-transparent text-blue-200 hover:text-white whitespace-nowrap transition-colors';
+          btn.className = 'tab-btn flex items-center gap-2 px-2.5 sm:px-4 py-3 text-[13px] sm:text-sm font-semibold border-b-2 border-transparent text-blue-200 hover:text-white whitespace-nowrap transition-colors';
         }
       });
+      window.scrollTo(0, 0);
       if (tabName === 'ppf') calculatePPF();
       updateReport();
       lucide.createIcons();
@@ -2653,6 +2759,7 @@
       openInfo(location.hash.slice(1));
       loadUnlockState();
       loadCards();
+      loadBudget();
       syncCardDateFields();
       renderAll();
       calculatePPF();
