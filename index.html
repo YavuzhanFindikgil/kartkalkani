@@ -415,7 +415,7 @@
             </div>
             <div>
               <h1 class="text-lg font-extrabold tracking-tight leading-none text-white">KartKalkanı</h1>
-              <p class="text-[11px] text-blue-200 font-medium mt-0.5">Kredi Kartı Borç & Taksit Planlayıcı</p>
+              <p class="hidden sm:block text-[11px] text-blue-200 font-medium mt-0.5">Kredi Kartı Borç & Taksit Planlayıcı</p>
             </div>
           </div>
 
@@ -426,6 +426,12 @@
         </div>
 
         <div class="flex items-center gap-2.5">
+          <!-- Kilit açılana kadar her ekranda görünen satın alma düğmesi -->
+          <a id="buy-header" href="https://shopier.com/54477506" target="_blank" rel="noopener noreferrer" onclick="showUnlockForm()"
+            class="hidden inline-flex items-center px-3.5 sm:px-5 py-2.5 rounded-xl bg-white hover:bg-[#E6EFFA] text-[#002B72] text-sm sm:text-base font-extrabold whitespace-nowrap transition-colors">
+            Planı aç, 199 TL
+          </a>
+
           <!-- Unlocked Badge (Visible only after valid verification) -->
           <span id="unlocked-badge" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-[#0E9F6E]/25 text-emerald-200 border border-emerald-400/40 whitespace-nowrap">
             <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-300"></i>
@@ -625,10 +631,10 @@
             </h3>
 
             <!-- Örnek kartlar hesaptayken görünür -->
-            <div id="sample-notice" class="hidden no-print mb-4 p-3.5 rounded-xl bg-white text-[#002B72] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div id="sample-notice" class="hidden no-print mb-4 p-3 rounded-xl bg-white/10 text-white flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
               <p class="text-sm"><strong>Bu rakamlar örnek.</strong> <span id="sample-notice-text"></span></p>
               <button onclick="startWithOwnCards()"
-                class="px-4 py-2.5 rounded-xl bg-[#0053FA] hover:bg-[#002B72] text-white text-sm font-bold transition-colors whitespace-nowrap">
+                class="py-1.5 text-sm font-bold text-white underline underline-offset-4 whitespace-nowrap">
                 Kendi kartımı gir
               </button>
             </div>
@@ -654,6 +660,17 @@
                 <p id="hero-tax-leak" class="text-xl sm:text-2xl font-extrabold text-red-200 mt-0.5">0 TL</p>
                 <p class="text-xs text-blue-200 mt-0.5">Faize eklenen %30 yasal vergi</p>
               </div>
+            </div>
+
+            <div id="buy-result" class="hidden no-print mt-5">
+              <a href="https://shopier.com/54477506" target="_blank" rel="noopener noreferrer" onclick="showUnlockForm()"
+                class="w-full py-3.5 px-4 rounded-xl bg-white hover:bg-[#E6EFFA] text-[#002B72] text-lg font-extrabold flex items-center justify-center transition-colors">
+                6 aylık planı aç, 199 TL
+              </a>
+              <p class="text-xs text-blue-100 text-center mt-2">
+                Tek seferlik ödeme, abonelik yok.
+                <a href="#iade" onclick="openInfo('iade')" class="underline underline-offset-2 text-white">14 gün içinde iade</a>
+              </p>
             </div>
 
             <div class="no-print flex flex-wrap items-center justify-between gap-2 mt-4 pt-4 border-t border-white/15 text-xs">
@@ -746,7 +763,7 @@
 
                   <!-- Shopier Checkout Link -->
                   <a href="https://shopier.com/54477506" target="_blank" rel="noopener noreferrer"
-                    onclick="document.getElementById('unlock-details').open = true"
+                    onclick="showUnlockForm()"
                     class="mt-4 w-full py-3 px-4 rounded-xl bg-[#0053FA] hover:bg-[#0045D1] text-white font-extrabold text-base transition-colors shadow-lg inline-flex items-center justify-center gap-2">
                     <i data-lucide="shield-check" class="w-4 h-4"></i>
                     Planı aç, 199 TL
@@ -1632,12 +1649,22 @@
         }
       }
 
+      document.getElementById('buy-header').classList.toggle('hidden', !shouldLock);
+      document.getElementById('buy-result').classList.toggle('hidden', !shouldLock);
+
       if (state.isUnlocked) {
         unlockedBadge.classList.remove('hidden');
       } else {
         unlockedBadge.classList.add('hidden');
       }
       updateReport();
+    }
+
+    // Shopier yeni sekmede açılır; dönen müşteri sipariş numarası alanını karşısında bulsun
+    function showUnlockForm() {
+      switchTab('optimizer');
+      document.getElementById('unlock-details').open = true;
+      document.getElementById('unlock-details').scrollIntoView({ block: 'center' });
     }
 
     async function handleUnlockSubmit(e) {
